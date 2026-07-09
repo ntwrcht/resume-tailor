@@ -4,13 +4,13 @@
 
 ### Tailor your resume, cover letter, and career story to every role — without leaving your terminal.
 
-A [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) plugin of **10 focused slash commands** that carry you across the whole apply → interview → level-up funnel. Built for **product managers** and **software engineers**.
+A [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) plugin of **11 focused slash commands** that carry you across the whole apply → interview → level-up funnel. Built for **product managers** and **software engineers**.
 
 <br>
 
 [![Claude Code Plugin](https://img.shields.io/badge/Claude_Code-plugin-6C3EF4?logo=anthropic&logoColor=white)](https://docs.claude.com/en/docs/claude-code/plugins)
 [![Version](https://img.shields.io/badge/version-0.1.0-blue)](./.claude-plugin/plugin.json)
-[![Commands](https://img.shields.io/badge/commands-10-success)](#usage)
+[![Commands](https://img.shields.io/badge/commands-11-success)](#usage)
 [![Scripts](https://img.shields.io/badge/scripts-Python_3.8%2B-3776AB?logo=python&logoColor=white)](./scripts)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
@@ -32,6 +32,7 @@ A [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) plugin of 
 - **Beats the 6-second skim and the ATS** — quantified bullets and keyword coverage scoring, grounded in your real evidence.
 - **Ends file chaos** — a versioned, dated `Resume/` library organizes every tailored resume, cover letter, and an application tracker.
 - **Connects the whole funnel** — the same master resume feeds LinkedIn, interview prep, promotion packets, and networking outreach.
+- **Sounds like you, not a bot** — writes in your captured voice (or a clean human default), strips buzzwords, and keeps every claim specific and true.
 - **Stays honest** — commands surface real gaps and mark unverified numbers `⚠️ confirm:` instead of fabricating.
 
 > Your personal data never lives inside the plugin. The plugin ships blank templates and writes your resume, tailored versions, and tracker into a `Resume/` folder in **your** workspace.
@@ -44,9 +45,10 @@ Four layers keep commands thin and adding a new capability a one-file change.
 
 ```
 resume-tailor/                     # the installed plugin (you don't edit this)
-├── commands/          # 10 thin slash commands — one file per /command
-├── skills/            # 5 shared knowledge modules, reused across commands
+├── commands/          # 11 thin slash commands — one file per /command
+├── skills/            # 6 shared knowledge modules, reused across commands
 │   ├── impact-bullets      # quantified XYZ bullets
+│   ├── authentic-voice     # human voice, no buzzwords, real specifics
 │   ├── ats-keywords        # JD parsing + coverage scoring
 │   ├── star-stories        # behavioral story bank
 │   ├── intake              # resolve-or-collect your resume / JD
@@ -121,6 +123,7 @@ Trigger a command from the `/` menu. Every command reads your master resume thro
 | `/tech-resume-optimizer` | Rewrite your resume to hit a specific JD (coverage + quantified bullets) | ✅ |
 | `/cover-letter-writer` | Draft a specific, evidence-backed cover letter | ✅ |
 | `/resume-bullet-writer` | Turn raw notes into quantified XYZ bullets | — |
+| `/resume-section-builder` | Build one attractive, paste-ready section (summary / experience / skills) in your voice | — |
 | `/job-description-analyzer` | Decode a JD into weighted requirements + a coverage score | — |
 | `/linkedin-profile-optimizer` | Rewrite headline / About / experience for recruiter search | — |
 | `/interview-prep-coach` | Build a STAR story bank + drill role-specific answers | — |
@@ -129,13 +132,34 @@ Trigger a command from the `/` menu. Every command reads your master resume thro
 | `/networking-outreach-writer` | Draft referral asks, cold DMs, and follow-ups | — |
 | `/career-narrative-builder` | Craft your "tell me about yourself" arc and throughline | — |
 
-### Example — tailor a resume to a live posting
+### Getting started — two paths
+
+Both paths end at the same place: a **master resume** in your library that every command tailors from. You set it up once.
+
+#### A · You already have a resume
+
+Bring your current resume in as the master, then tailor right away. Paste the text, or point Claude at a PDF / Markdown copy:
 
 ```text
+Use my resume at ~/Downloads/resume.pdf as my master resume.
 /tech-resume-optimizer https://boards.greenhouse.io/acme/jobs/senior-backend-engineer
 ```
 
-The command also accepts a local JD file, or nothing (it falls back to `./jd.md` or intake):
+Intake scaffolds your `Resume/` library and saves the file as `Resume/Master/<LastName>_Master_Resume.md`, then tailors from it. It also asks for a one-line **voice sample** so the output sounds like you — skip it for a clean, neutral default.
+
+#### B · Starting from scratch
+
+No resume yet? Run any command with no input — `intake` interviews you section by section and builds the master for you:
+
+```text
+/resume-section-builder summary
+```
+
+With no master on disk, intake collects your basics, experience, metrics, and voice sample against the blank template, scaffolds the library, and hands back a polished, paste-ready section. Build the rest the same way (`experience`, `skills`, `projects`), or run a full tailor pass with `/tech-resume-optimizer`.
+
+### What a tailor pass gives you back
+
+`/tech-resume-optimizer` takes a JD as a URL or a local file — or nothing, falling back to `./jd.md` or intake:
 
 ```text
 /tech-resume-optimizer ./acme-jd.md

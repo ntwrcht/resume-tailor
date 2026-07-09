@@ -7,10 +7,9 @@ description: Rules for writing quantified, high-signal resume and promo bullets 
 
 Turn raw work into achievement bullets that survive a 6-second skim and an ATS pass.
 
-## The XYZ spine
+## The XYZ ingredients
 
-Every bullet: **"Accomplished [X], measured by [Y], by doing [Z]."**
-Lead with the outcome, not the task. The reader wants the result first (pyramid principle).
+A strong bullet holds three things — **outcome [X], measured by [Y], by doing [Z]** — but this is a checklist of ingredients, not a template to clone. Lead with the outcome; the reader wants the result first (pyramid principle). Vary the surface form across bullets so they don't all read identically — voice and variation are `authentic-voice`'s job.
 
 - Weak: "Responsible for the checkout API."
 - Strong: "Cut checkout p95 latency 40% (2.1s→1.3s) by sharding the orders table and adding a read replica."
@@ -44,4 +43,4 @@ Lead with the outcome, not the task. The reader wants the result first (pyramid 
 
 ## Output contract
 
-Return bullets as a plain list. For each rewritten bullet, if a metric was assumed, append `⚠️ confirm: <assumption>` so the user can verify before sending.
+Return bullets as a plain list. For each rewritten bullet, if a metric was assumed, append `⚠️ confirm: <assumption>` so the user can verify before sending. Run every line through `authentic-voice` — strip buzzwords, keep the person's real voice, don't clone one mold.

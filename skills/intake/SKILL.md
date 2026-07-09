@@ -27,7 +27,7 @@ For each needed document (resume or JD), in order — stop at the first hit:
 
 Build the missing document with the user against the matching template:
 
-- **Resume →** open `${CLAUDE_PLUGIN_ROOT}/templates/master-resume.md`. Walk it section by section, asking targeted questions one cluster at a time (not a wall of fields). Push for numbers (%, $, users, latency, scale) — the Metrics vault is what later commands quantify from. On first run, scaffold the library (`scripts/init_library.py`); save the assembled resume to `Resume/Master/<LastName>_Master_Resume.md` and export the `.docx` per resume-library.
+- **Resume →** open `${CLAUDE_PLUGIN_ROOT}/templates/master-resume.md`. Walk it section by section, asking targeted questions one cluster at a time (not a wall of fields). Push for numbers (%, $, users, latency, scale) — the Metrics vault is what later commands quantify from. Also capture a one–two-sentence **voice sample** in the user's own words — how they'd describe their work to a friend — into the template's Voice sample field; `authentic-voice` mirrors it. It's optional: if the user skips it, later commands use a neutral-human default. On first run, scaffold the library (`scripts/init_library.py`); save the assembled resume to `Resume/Master/<LastName>_Master_Resume.md` and export the `.docx` per resume-library.
 - **JD "from the board or anywhere" →** open `${CLAUDE_PLUGIN_ROOT}/templates/job-description.md`. If given a URL, fetch it; if pasted, parse it; if only a company/role, ask the user to paste the posting. Extract into the template's fields (role, level, category, must-haves, responsibilities, nice-to-haves, full posting). Keep it as a working input; its link goes into the tracker.
 
 ## Rules

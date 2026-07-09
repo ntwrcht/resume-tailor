@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`resume-tailor` is a **Claude Code plugin** (not a running app) — a career-development toolkit of 10 slash commands. There is no build step and no server. The "code" is authored Markdown (commands + skills) plus three small stdlib Python helper scripts. You develop it by editing those files, not by compiling anything.
+`resume-tailor` is a **Claude Code plugin** (not a running app) — a career-development toolkit of 11 slash commands. There is no build step and no server. The "code" is authored Markdown (commands + skills) plus three small stdlib Python helper scripts. You develop it by editing those files, not by compiling anything.
 
 ## Commands (development / validation)
 
@@ -30,7 +30,7 @@ python3 scripts/track.py --company X --role Y --category Z --status Applied
 Commands stay thin; all reusable knowledge lives in skills. Adding a capability is usually one new file.
 
 - **`commands/*.md`** — one file per `/command`. Frontmatter (`description` / `argument-hint` / `allowed-tools`) + a short prompt body (aim < 40 lines). Commands orchestrate; they don't hold logic.
-- **`skills/<name>/SKILL.md`** — five shared knowledge modules reused across commands: `intake`, `resume-library`, `ats-keywords`, `impact-bullets`, `star-stories`. A command pulls one in by instructing Claude to read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Put shared logic here, not in a command.
+- **`skills/<name>/SKILL.md`** — six shared knowledge modules reused across commands: `intake`, `resume-library`, `ats-keywords`, `impact-bullets`, `star-stories`, `authentic-voice`. A command pulls one in by instructing Claude to read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Put shared logic here, not in a command. `authentic-voice` guards the *genericness* half of authenticity (buzzword/AI tells, voice, variation); the honesty rule guards the *fabrication* half — every command that writes recruiter-facing prose applies it.
 - **`templates/*.md`** — blank, read-only schemas (`master-resume`, `job-description`, `tailored-resume`). Structure only; never user data.
 - **`scripts/*.py`** — deterministic helpers (scaffold, export, track). Stdlib-only core with **graceful degradation**: `export.py` falls back pandoc → python-docx → keep `.md`; `track.py` falls back `.xlsx` → `.csv`. Never fail silently — always tell the user how to enable the richer format.
 

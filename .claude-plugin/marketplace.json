@@ -12,7 +12,7 @@
     {
       "name": "resume-tailor",
       "source": "./",
-      "description": "10 slash commands for resumes, cover letters, LinkedIn, interviews, promotions, and networking, with a version-managed Resume/ library.",
+      "description": "11 slash commands for resumes, cover letters, LinkedIn, interviews, promotions, and networking, with a version-managed Resume/ library.",
       "version": "0.1.0",
       "category": "productivity"
     }

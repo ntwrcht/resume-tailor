@@ -11,6 +11,10 @@
 - **Location / remote:**
 - **Links:** LinkedIn · GitHub · portfolio
 
+## Voice sample (optional)
+_One or two sentences in your own words — how you'd tell a friend what you actually did in your last role. The plugin mirrors this register so your resume sounds like you, not a bot. Leave blank for a neutral, human default._
+-
+
 ## Summary
 _2–3 sentences: who you are, strongest domain, the scope you operate at._
 
