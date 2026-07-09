@@ -1,0 +1,28 @@
+# Tailored Resume — Output Structure
+
+> The target shape for a resume aimed at ONE role. `/tech-resume-optimizer` produces this
+> from your master resume + a JD, then files it via the resume-library convention at
+> `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>.pdf`.
+> Order everything by relevance to the JD — the top of page 1 is prime real estate.
+
+## <Name> · <target title>
+<location> · <email> · <LinkedIn> · <GitHub/portfolio>
+
+## Summary
+_2 lines, rewritten toward THIS role's #1 need. Mirror the JD's language._
+
+## Skills
+_JD must-haves first, exact spelling the JD uses. Only skills backed by real evidence._
+
+## Experience
+### <Company> — <Title> (<dates>)
+- _Top bullets = the ones matching the JD, quantified (XYZ spine). Most relevant first._
+
+## Projects (if they add JD-relevant evidence)
+-
+
+## Education & certifications
+-
+
+---
+_Coverage note appended by the command: must-have ratio before → after, and honest gaps._

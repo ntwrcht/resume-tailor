@@ -1,0 +1,14 @@
+# Generated user data — created in the user's workspace when they run the plugin
+Resume/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store
+
+# Local dev tooling (grill-me / grilling skills installed for building this plugin,
+# not part of the plugin deliverable). Recoverable via skills-lock.json.
+.agents/
+.claude/

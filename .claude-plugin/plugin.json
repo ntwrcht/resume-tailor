@@ -1,0 +1,20 @@
+{
+  "name": "resume-tailor",
+  "version": "0.1.0",
+  "description": "Career-development toolkit: 10 slash commands for resumes, job descriptions, LinkedIn, interviews, promotions, and networking — tuned for PM and software-engineering careers.",
+  "author": {
+    "name": "Worachote S.",
+    "email": "s.worachote01@gmail.com"
+  },
+  "keywords": [
+    "career",
+    "resume",
+    "job-search",
+    "interview",
+    "linkedin",
+    "promotion",
+    "product-management",
+    "software-engineering"
+  ],
+  "license": "MIT"
+}

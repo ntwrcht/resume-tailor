@@ -1,0 +1,10 @@
+# Optional dependencies. The plugin works without them — scripts degrade gracefully
+# (export keeps .md, tracker falls back to .csv) — but installing these enables the
+# full .docx / .xlsx output described in the resume-library skill.
+
+python-docx>=1.1     # .docx export fallback when pandoc is not installed
+openpyxl>=3.1        # .xlsx application tracker (else falls back to .csv)
+
+# For best-fidelity .docx AND .pdf, also install pandoc (a system package, not pip)
+# plus a PDF engine — weasyprint (pip) or a LaTeX distribution. pandoc is preferred
+# over python-docx whenever it is on PATH.
