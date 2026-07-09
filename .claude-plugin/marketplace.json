@@ -1,0 +1,20 @@
+{
+  "name": "resume-tailor",
+  "owner": {
+    "name": "Worachote S.",
+    "email": "s.worachote01@gmail.com"
+  },
+  "metadata": {
+    "description": "Career-development tools for Claude Code, tuned for PM and software-engineering careers.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "resume-tailor",
+      "source": "./",
+      "description": "10 slash commands for resumes, cover letters, LinkedIn, interviews, promotions, and networking, with a version-managed Resume/ library.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

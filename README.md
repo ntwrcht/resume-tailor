@@ -1,115 +1,230 @@
-# resume-tailor
+<div align="center">
 
-A career-development Claude Code plugin: **10 slash commands** for the full apply → interview → level-up funnel, tuned for **PM and software-engineering** careers. Explicit `/`-menu invocation, no autonomous firing. Everything it generates is filed into a versioned `Resume/` library in **your** workspace.
+# 📄 resume-tailor
 
-## Architecture
+### Tailor your resume, cover letter, and career story to every role — without leaving your terminal.
 
-Four layers. The plugin ships structure and logic; **your data never lives inside the plugin.**
+A [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) plugin of **10 focused slash commands** that carry you across the whole apply → interview → level-up funnel. Built for **product managers** and **software engineers**.
 
-```
-resume-tailor/                        # the installed plugin (read-only to you)
-├── .claude-plugin/plugin.json        # manifest
-├── commands/                         # LAYER 1 — 10 thin entry points (one file = one /command)
-│   ├── tech-resume-optimizer.md
-│   └── … 9 more
-├── skills/                           # LAYER 2 — shared knowledge, reused across commands (DRY)
-│   ├── impact-bullets/SKILL.md       #   quantified XYZ bullets
-│   ├── ats-keywords/SKILL.md         #   JD parsing + coverage scoring
-│   ├── star-stories/SKILL.md         #   behavioral story bank
-│   ├── intake/SKILL.md               #   resolve-or-collect your resume/JD
-│   └── resume-library/SKILL.md       #   the Resume/ structure, naming & tracker
-├── templates/                        # LAYER 3 — blank schemas the plugin fills WITH you
-│   ├── master-resume.md
-│   ├── job-description.md
-│   └── tailored-resume.md
-└── scripts/                          # LAYER 4 — deterministic helpers (scaffold, export, track)
-    ├── init_library.py · export.py · track.py
-    └── requirements.txt
-```
+<br>
 
-**Data flow:** templates (in plugin) → `intake` collects your info → the `Resume/` library (in **your** working directory). Commands stay ~25 lines because logic lives once in `skills/`; adding a capability touches **one** file.
+[![Claude Code Plugin](https://img.shields.io/badge/Claude_Code-plugin-6C3EF4?logo=anthropic&logoColor=white)](https://docs.claude.com/en/docs/claude-code/plugins)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue)](./.claude-plugin/plugin.json)
+[![Commands](https://img.shields.io/badge/commands-10-success)](#usage)
+[![Scripts](https://img.shields.io/badge/scripts-Python_3.8%2B-3776AB?logo=python&logoColor=white)](./scripts)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](#contributing)
 
-## Your library (version management)
+**[About](#-about) · [Prerequisites](#-prerequisites) · [Installation](#-installation) · [Usage](#-usage) · [Contributing](#-contributing) · [License](#-license) · [Contact](#-contact)**
 
-On first use the plugin scaffolds this in your working directory and files every artifact here:
+</div>
 
-```
-Resume/
-├── Master/            <LastName>_Master_Resume.docx        (+ .md source)
-├── Tailored/
-│   ├── ProductManagement/   <LastName>_PM_<Company>_<MonYYYY>.pdf
-│   ├── Engineering/         <LastName>_SWE_<Company>_<MonYYYY>.pdf
-│   └── General/             <LastName>_General_Resume.pdf
-├── CoverLetters/      <Company>_<RoleTag>_CoverLetter.docx
-└── Applications/      ApplicationTracker.xlsx
-```
+---
 
-Categories/RoleTags are extensible (add a folder + tag, nothing else). Formats: `.docx` (master, cover letters), `.pdf` (tailored), `.xlsx` (tracker) — see [file generation](#file-generation).
+## 📖 About
 
-## The 10 commands
+**Most applications lose before a human reads them** — generic resumes miss the keywords that applicant-tracking systems screen for, and recruiters skim what survives in about six seconds. Tailoring every application by hand costs hours, and the resulting files scatter across your desktop with no version history.
 
-| Command | Does | Reuses | Writes to library |
-|---|---|---|---|
-| `/tech-resume-optimizer` | Rewrite resume to hit a JD (coverage + quantified bullets) | ats-keywords, impact-bullets | Tailored/ + tracker |
-| `/resume-bullet-writer` | Raw notes → quantified XYZ bullets | impact-bullets | — |
-| `/job-description-analyzer` | Decode a JD into weighted requirements + coverage | ats-keywords | — |
-| `/linkedin-profile-optimizer` | Headline / About / experience for recruiter search | ats-keywords, impact-bullets | — |
-| `/cover-letter-writer` | Specific, evidence-backed cover letter | ats-keywords, star-stories | CoverLetters/ + tracker |
-| `/interview-prep-coach` | STAR bank + SWE system-design / PM product-sense drills | star-stories | — |
-| `/promotion-packet-writer` | Map evidence to the next level's rubric | impact-bullets, star-stories | — |
-| `/skills-gap-analyzer` | Profile vs target role → ranked, closeable gaps | ats-keywords | — |
-| `/networking-outreach-writer` | Referral asks, cold DMs, follow-ups | star-stories | — |
-| `/career-narrative-builder` | "Tell me about yourself" arc + throughline | star-stories | — |
+`resume-tailor` turns that grind into a set of terminal commands. Point one at a job description; it pulls your master resume, rewrites the relevant bullets with quantified impact, matches the posting's keywords, files the result into an organized library, and logs the application — all with an honesty rule that **never invents skills or metrics** and flags every assumption for you to confirm.
 
-## Setup
+**What it handles for you:**
 
-1. *(Optional)* `pip install -r scripts/requirements.txt` and/or install `pandoc` for the richest `.docx`/`.pdf`/`.xlsx` output. Skip it and everything still works (degrades to `.md`/`.csv`).
-2. Run any command. If you have no master resume yet, `intake` interviews you section-by-section, scaffolds `Resume/`, and saves your master resume there. No manual file-filling required.
+- **Beats the 6-second skim and the ATS** — quantified bullets and keyword coverage scoring, grounded in your real evidence.
+- **Ends file chaos** — a versioned, dated `Resume/` library organizes every tailored resume, cover letter, and an application tracker.
+- **Connects the whole funnel** — the same master resume feeds LinkedIn, interview prep, promotion packets, and networking outreach.
+- **Stays honest** — commands surface real gaps and mark unverified numbers `⚠️ confirm:` instead of fabricating.
 
-## Sample prompt — `/tech-resume-optimizer`
+> Your personal data never lives inside the plugin. The plugin ships blank templates and writes your resume, tailored versions, and tracker into a `Resume/` folder in **your** workspace.
 
-Point it at a role; it pulls your master resume from the library and tailors against the JD:
+---
+
+## 🏗️ How it works
+
+Four layers keep commands thin and adding a new capability a one-file change.
 
 ```
+resume-tailor/                     # the installed plugin (you don't edit this)
+├── commands/          # 10 thin slash commands — one file per /command
+├── skills/            # 5 shared knowledge modules, reused across commands
+│   ├── impact-bullets      # quantified XYZ bullets
+│   ├── ats-keywords        # JD parsing + coverage scoring
+│   ├── star-stories        # behavioral story bank
+│   ├── intake              # resolve-or-collect your resume / JD
+│   └── resume-library      # the Resume/ structure, naming & tracker
+├── templates/         # blank schemas the plugin fills WITH you
+└── scripts/           # deterministic helpers: scaffold, export, track
+```
+
+**Data flow:** templates (in the plugin) → the `intake` skill collects your details → your `Resume/` library (in your workspace).
+
+---
+
+## ✅ Prerequisites
+
+| Requirement | Needed for | Notes |
+|---|---|---|
+| **[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)** | Everything | The plugin runs inside Claude Code. |
+| **Python 3.8+** | `scripts/` (library, export, tracker) | Ships with most systems. |
+| `python-docx`, `openpyxl` | `.docx` export, `.xlsx` tracker | Optional — install via `requirements.txt`. |
+| `pandoc` + a PDF engine | Best-fidelity `.docx` / `.pdf` | Optional — a system package, not pip. |
+
+Every optional dependency degrades gracefully: without them, the plugin keeps Markdown sources and a `.csv` tracker, and tells you how to enable the richer formats. Nothing breaks.
+
+---
+
+## 🚀 Installation
+
+### 1. Add the plugin
+
+Inside a Claude Code session, register this repository as a plugin marketplace and install it:
+
+```text
+/plugin marketplace add ntwrcht/resume-tailor
+/plugin install resume-tailor
+```
+
+<details>
+<summary><b>Alternative: manual / local install</b></summary>
+
+Clone the repository and add it as a local marketplace:
+
+```bash
+git clone https://github.com/ntwrcht/resume-tailor.git
+```
+
+```text
+/plugin marketplace add ./resume-tailor
+/plugin install resume-tailor
+```
+
+</details>
+
+### 2. (Optional) Enable rich file formats
+
+```bash
+pip install -r scripts/requirements.txt   # python-docx + openpyxl
+# For .docx and .pdf fidelity, also install pandoc + a PDF engine (e.g. weasyprint)
+```
+
+### 3. First run
+
+Run any command. If you have no master resume yet, the `intake` skill interviews you section by section, scaffolds your `Resume/` library, and saves your master resume there. No manual file editing required.
+
+---
+
+## 🛠️ Usage
+
+Trigger a command from the `/` menu. Every command reads your master resume through `intake`; the four that produce documents file them into your library and update the tracker.
+
+| Command | What it does | Files output |
+|---|---|:---:|
+| `/tech-resume-optimizer` | Rewrite your resume to hit a specific JD (coverage + quantified bullets) | ✅ |
+| `/cover-letter-writer` | Draft a specific, evidence-backed cover letter | ✅ |
+| `/resume-bullet-writer` | Turn raw notes into quantified XYZ bullets | — |
+| `/job-description-analyzer` | Decode a JD into weighted requirements + a coverage score | — |
+| `/linkedin-profile-optimizer` | Rewrite headline / About / experience for recruiter search | — |
+| `/interview-prep-coach` | Build a STAR story bank + drill role-specific answers | — |
+| `/promotion-packet-writer` | Map your evidence to the next level's rubric | — |
+| `/skills-gap-analyzer` | Compare your profile to a target role → ranked gap plan | — |
+| `/networking-outreach-writer` | Draft referral asks, cold DMs, and follow-ups | — |
+| `/career-narrative-builder` | Craft your "tell me about yourself" arc and throughline | — |
+
+### Example — tailor a resume to a live posting
+
+```text
 /tech-resume-optimizer https://boards.greenhouse.io/acme/jobs/senior-backend-engineer
 ```
 
-Also accepts a local JD file, or nothing (falls back to `./jd.md` / intake):
+The command also accepts a local JD file, or nothing (it falls back to `./jd.md` or intake):
 
-```
-/tech-resume-optimizer profile-jd.md
+```text
+/tech-resume-optimizer ./acme-jd.md
 /tech-resume-optimizer
 ```
 
-**What you get:** a before/after must-have coverage ratio, a requirements table (✅/⚠️/❌), a tailored resume filed at `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>.pdf`, a new row in `ApplicationTracker.xlsx`, and an honest gaps list — with any assumed metric flagged `⚠️ confirm:` so you verify before sending.
+You get back a before/after keyword-coverage ratio, a requirements table (✅ covered / ⚠️ weak / ❌ missing), a tailored resume filed in your library, a new tracker row, and an honest gaps list.
 
-## File generation
+### Your library (version management)
 
-`scripts/export.py` and `scripts/track.py` degrade gracefully so the plugin works for anyone:
+The plugin scaffolds and maintains this structure in your workspace:
 
-| Want | Best (if installed) | Fallback | Last resort |
-|---|---|---|---|
-| `.docx` / `.pdf` | pandoc (+ PDF engine) | `python-docx` (.docx) | keep `.md` + how-to hint |
-| `.xlsx` tracker | `openpyxl` | — | `.csv` |
-
-Tracker updates **merge** — updating a row's status won't wipe the resume/JD you saved earlier.
-
-## Extending it (the design goal)
-
-Adding a capability is **one new command file** — the shared `skills/`, `templates/`, and library layers already exist:
-
-```
-# add salary-negotiator
-commands/salary-negotiator.md      ← the only new file
-# (reuses ats-keywords for leveling signals; add a skills/market-data/ module
-#  only if it needs knowledge no existing skill has)
+```text
+Resume/
+├── Master/            Nguyen_Master_Resume.docx          (+ .md source)
+├── Tailored/
+│   ├── ProductManagement/   Nguyen_PM_Google_Jan2024.pdf
+│   ├── Engineering/         Nguyen_SWE_Acme_Feb2024.pdf
+│   └── General/             Nguyen_General_Resume.pdf
+├── CoverLetters/      Google_PM_CoverLetter.docx
+└── Applications/      ApplicationTracker.xlsx
 ```
 
-No manifest edit, no refactor of the other 10.
+Categories and role tags extend cleanly — add a folder plus a tag, nothing else.
 
-## Design notes & known gaps
+### Helper scripts (run directly if you like)
 
-- **User data is never written into the plugin.** Templates in `templates/` are read-only schemas; all personal data lives in `Resume/` in your workspace. Git-ignore `Resume/` (or `Resume/**/*.md`) if this is a tracked repo.
-- **Honesty guardrail is instruction-level.** Commands are told never to fabricate skills/metrics and to flag assumptions; enforced by prompt, not code. Review `⚠️ confirm:` flags before sending.
-- **No live market data.** A future `salary-negotiator` needs a data source (WebFetch/MCP) added as its own skill — commands here reason over *your* documents plus fetched JDs, not the open web.
-- **PDF needs pandoc.** `python-docx` covers `.docx` without pandoc, but `.pdf` requires pandoc + a PDF engine; otherwise the `.md` source is kept.
+```bash
+python scripts/init_library.py                 # scaffold Resume/ in the current directory
+python scripts/export.py Resume/Master/Nguyen_Master_Resume.md --to docx
+python scripts/track.py --company Google --role "Senior PM" \
+       --category ProductManagement --status Applied
+```
+
+Tracker updates **merge**: changing a row's status keeps the resume file and JD link you saved earlier.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] `salary-negotiator` command (reserved as the reference example for adding a capability)
+- [ ] `application-tracker` command to review and advance tracked applications
+- [ ] A shared `market-data` skill (compensation bands) behind negotiation and leveling
+- [ ] Optional resume theming for exported `.docx` / `.pdf`
+
+Ideas and votes are welcome in [Issues](https://github.com/ntwrcht/resume-tailor/issues).
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome, and the architecture keeps them small. **Adding a capability is usually one new file.**
+
+**Add a command:**
+
+1. Create `commands/<your-command>.md` with `description` / `argument-hint` / `allowed-tools` frontmatter and a short prompt body.
+2. Reuse a shared skill (`impact-bullets`, `ats-keywords`, `star-stories`) instead of repeating logic. Add a new `skills/<name>/SKILL.md` only when no existing module covers the knowledge.
+3. Read your resume and JD through the `intake` skill, and file outputs through `resume-library` — never write user data inside the plugin.
+
+**Before you open a PR:**
+
+```bash
+python -m py_compile scripts/*.py          # scripts must compile
+python scripts/init_library.py --root /tmp/rt-check   # smoke-test the library
+```
+
+**Guidelines:**
+
+- Keep command files thin (aim for under 40 lines); push shared logic into `skills/`.
+- Preserve the honesty rule — commands must never fabricate skills or metrics.
+- Match the existing Markdown style, and keep descriptions concise.
+- One focused change per pull request; describe the user outcome it delivers.
+
+New contributors: look for [`good first issue`](https://github.com/ntwrcht/resume-tailor/labels/good%20first%20issue).
+
+---
+
+## 📄 License
+
+Distributed under the **MIT License**. See [`LICENSE`](./LICENSE) for the full text.
+
+---
+
+## 📬 Contact
+
+- **Issues & feature requests:** [github.com/ntwrcht/resume-tailor/issues](https://github.com/ntwrcht/resume-tailor/issues)
+- **Maintainer:** [@ntwrcht](https://github.com/ntwrcht)
+
+<div align="center">
+<br>
+<sub>Built with Claude Code · Tailor once, apply everywhere.</sub>
+</div>
