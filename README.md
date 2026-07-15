@@ -8,7 +8,7 @@ A [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) plugin. Po
 
 <br>
 
-<!-- TODO(Phase 5): record docs/demo.gif from the same run as examples/ before publishing -->
+<!-- Recording instructions: docs/RECORDING.md. Must show the 67% verdict + the ❌ list. -->
 ![resume-tailor demo](docs/demo.gif)
 
 <br>
