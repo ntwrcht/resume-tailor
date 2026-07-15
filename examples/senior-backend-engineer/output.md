@@ -1,12 +1,14 @@
 # `/tailor` output — Alex Rivera → Northwind Logistics, Senior Backend Engineer
 
-> **Provenance.** Generated 2026-07-15 by executing `commands/tailor.md` against `jd.md`
-> and `master-resume.md` with Claude Opus 4.8, and pasted in verbatim. Not hand-edited.
+> **Provenance.** The analysis below was generated 2026-07-15 with Claude Opus 4.8 by
+> executing `commands/tailor.md` against `jd.md` and `master-resume.md`, and pasted in
+> verbatim. Not hand-edited.
 >
-> This was produced by following the command file directly rather than through an
-> installed-plugin `/tailor` invocation — the difference is plumbing (`${CLAUDE_PLUGIN_ROOT}`
-> resolution and argument substitution), not output content. To be regenerated from an
-> installed run; see `../README.md`.
+> The installed-plugin path was verified the same day against a real `/plugin install`:
+> `${CLAUDE_PLUGIN_ROOT}` resolves, the scaffold / export / tracker all run from the
+> user's working directory, the deliverable files to the naming convention, and nothing
+> is written into the plugin. The remaining difference is argument substitution, not
+> output content.
 >
 > **Your run will differ in wording.** What should not differ: the coverage verdict, and
 > which requirements land in the ❌ list.
