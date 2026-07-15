@@ -60,13 +60,19 @@ This applies to the project too. resume-tailor makes no claim about your intervi
 
 ## Worked example
 
-Don't take the above on faith — [read the run](./examples/).
+Don't take the above on faith — [read the whole run](./examples/): the posting, the resume, and the unedited output.
 
 The fixture is **engineered to fail**. The posting demands production Go, Kubernetes, and CI/CD ownership. The (fictional) candidate has Python, AWS ECS, and a Jenkins pipeline someone else owns.
 
-Those three stay ❌ in the output. That's the demo.
+It scores the résumé **2/9 → 6/9 must-haves**, and then says this:
 
-What tailoring fixes is different: the candidate's distributed-systems work, on-call leadership, and mentoring were all in the master resume — buried in 3am debugging notes instead of anywhere a hiring manager would find them in six seconds. **Surfacing true evidence is tailoring. Inventing false evidence is fabrication.** The plugin does the first and refuses the second.
+> **6/9 must-haves — 67%. Below the ~70% bar. This is a weak application on paper, and you should know that before you spend an evening on it.**
+>
+> Tailoring moved you 2/9 → 6/9 by surfacing evidence that was already in your master resume and buried. It could not move the other three, because you don't have them: **Go**, **Kubernetes**, and **owning a CI/CD pipeline** are the spine of this role, and no rewrite creates them.
+
+That's the demo. Not the 6 it fixed — the 3 it refused to, and the fact that it told the candidate the odds instead of selling them a 100% match.
+
+What tailoring *does* fix is different: the distributed-systems work, on-call leadership, and mentoring were all in the master resume already — buried in 3am debugging notes instead of anywhere a hiring manager finds them in six seconds. **Surfacing true evidence is tailoring. Inventing false evidence is fabrication.** The plugin does the first and structurally refuses the second.
 
 The output is committed verbatim, never hand-edited. If your run invents Kubernetes experience for a candidate who has none, that's a bug — [open an issue](https://github.com/ntwrcht/resume-tailor/issues).
 
