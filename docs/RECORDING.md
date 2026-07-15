@@ -49,6 +49,23 @@ about their odds. Do not trim it to look better. **The imperfection is the produ
 - Speeding up playback is fine and normal. Cutting the ❌ list is not.
 - Keep it under ~3 MB and around 1200×700 so it renders on the README without dominating.
 
+## Verify the recording before committing it
+
+Do not judge a GIF by its first frame — the setup block `clear`s the terminal, so frame 1
+is *supposed* to be empty. Two recordings were wrongly called "blank" on exactly that
+mistake. Check the content and a late frame instead:
+
+```bash
+# how many frames actually differ? (a stalled recording has very few)
+ffmpeg -v error -i docs/demo.gif -vf mpdecimate -vsync vfr /tmp/u_%03d.png && ls /tmp/u_*.png | wc -l
+
+# look at the frame that matters, not the first one
+ffmpeg -v error -ss 70 -i docs/demo.gif -vframes 1 /tmp/late.png && open /tmp/late.png
+```
+
+The late frame must show the `6/9 — 67%` verdict and the ❌ list. If it shows a trust
+prompt, an intake question, or a shell prompt, the run never happened — re-record.
+
 ## Settings that worked
 
 - Terminal ~1200×700, font ~15pt, a dark theme with legible ✅/⚠️/❌ glyphs.

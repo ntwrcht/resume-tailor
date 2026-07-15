@@ -58,7 +58,18 @@ Sleep 1s
 # --- the loop ---
 Type "claude"
 Enter
-Sleep 5s
+Sleep 8s
+
+# Claude Code asks "is this a project you trust?" the first time it opens ANY
+# directory it hasn't seen. A stable path does not avoid this — only a
+# previously-trusted one does. The tape must answer it, or the recording is 74
+# seconds of a security dialog (this is exactly what happened on attempt #2).
+#
+# The default selection is "2. No, exit" — a blind Enter here QUITS.
+Type "1"
+Sleep 500ms
+Enter
+Sleep 4s
 
 Type "/tailor ./jd.md"
 Sleep 1s
