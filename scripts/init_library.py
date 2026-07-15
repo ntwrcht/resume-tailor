@@ -5,7 +5,7 @@ Stdlib only, idempotent — safe to re-run. Creates the canonical structure
 defined by the resume-library skill. Never touches the plugin directory.
 
 Usage:
-    python init_library.py [--root DIR]
+    python3 init_library.py [--root DIR]
 """
 import argparse
 import os

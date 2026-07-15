@@ -10,9 +10,9 @@ existing value, so `--status Screen` on an existing row will NOT wipe the resume
 file or JD link recorded earlier.
 
 Usage:
-    python track.py --company Google --role "Senior PM" --category ProductManagement \
+    python3 track.py --company Google --role "Senior PM" --category ProductManagement \
         --resume Nguyen_PM_Google_Jan2024.pdf --status Applied --jd https://...
-    python track.py --company Google --role "Senior PM" --status Screen   # merge-update
+    python3 track.py --company Google --role "Senior PM" --status Screen   # merge-update
 """
 import argparse
 import csv
@@ -58,10 +58,22 @@ def new_row(values: list) -> list:
     return ["" if v is None else v for v in row]
 
 
+IDENTITY = (1, 2)  # Company, Role
+
+
 def merge_row(old: list, values: list) -> list:
-    """Keep the old value wherever the incoming value is None (not provided)."""
+    """Keep the old value wherever the incoming value is None (not provided).
+
+    Company/Role are the match key and --company is required, so they are never
+    None on an update. Since key() matches them case-insensitively, keep the
+    stored spelling: `--company northwind` must not rewrite `Northwind`.
+    """
     old = old + [""] * (len(COLUMNS) - len(old))
-    return [o if v is None else v for o, v in zip(old, values)]
+    merged = [o if v is None else v for o, v in zip(old, values)]
+    for i in IDENTITY:
+        if old[i]:
+            merged[i] = old[i]
+    return merged
 
 
 def key(company, role) -> tuple:

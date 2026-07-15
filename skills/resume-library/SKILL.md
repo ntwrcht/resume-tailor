@@ -22,7 +22,7 @@ Resume/
     └── ApplicationTracker.xlsx
 ```
 
-Scaffold it once with `scripts/init_library.py` (idempotent); then place files into it.
+Scaffold it once with `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_library.py` (idempotent); then place files into it.
 
 ## Naming convention
 
@@ -30,6 +30,7 @@ Scaffold it once with `scripts/init_library.py` (idempotent); then place files i
 |---|---|
 | Master resume | `<LastName>_Master_Resume.docx` |
 | Tailored resume | `<LastName>_<RoleTag>_<Company>_<MonYYYY>.pdf` (e.g. `Nguyen_PM_Google_Jan2024.pdf`) |
+| General resume | `<LastName>_General_Resume.pdf` — **exception:** not tailored to a posting, so no company or date |
 | Cover letter | `<Company>_<RoleTag>_CoverLetter.docx` |
 | Tracker | `ApplicationTracker.xlsx` |
 
@@ -49,8 +50,8 @@ Extensible — add a folder + tag (e.g. `DataScience` / `DS`) with no other chan
 
 ## Formats & export
 
-Deliverable formats: master `.docx`, tailored `.pdf`, cover letter `.docx`, tracker `.xlsx`. Generate the Markdown source first, then export via `scripts/export.py`. **If export tooling is unavailable, keep the `.md` and tell the user how to enable exports — never fail silently.**
+Deliverable formats: master `.docx`, tailored `.pdf`, cover letter `.docx`, tracker `.xlsx`. Generate the Markdown source first, then export via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/export.py`. **If export tooling is unavailable, keep the `.md` and tell the user how to enable exports — never fail silently.**
 
 ## Application tracker
 
-`Applications/ApplicationTracker.xlsx`, one row per application. Columns: `Date · Company · Role · Category · Resume file · Cover letter file · JD link · Status · Next action · Notes`. Status ∈ {Applied, Screen, Onsite, Offer, Rejected, On hold}. Any command that generates a tailored resume or cover letter appends/updates the matching row via `scripts/track.py`.
+`Applications/ApplicationTracker.xlsx`, one row per application. Columns: `Date · Company · Role · Category · Resume file · Cover letter file · JD link · Status · Next action · Notes`. Status ∈ {Applied, Screen, Onsite, Offer, Rejected, On hold}. Any command that generates a tailored resume or cover letter appends/updates the matching row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py`.

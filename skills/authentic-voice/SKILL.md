@@ -1,6 +1,6 @@
 ---
 name: authentic-voice
-description: Rules for making generated resume/profile prose read as authentically human — strip generic AI and buzzword tells, mirror the user's captured voice when one exists, and let specificity carry the authenticity. Use whenever a command writes prose a recruiter reads (resume-section-builder, resume-bullet-writer, tech-resume-optimizer, cover-letter-writer, linkedin-profile-optimizer, career-narrative-builder).
+description: Rules for making generated resume prose read as authentically human — strip generic AI and buzzword tells, mirror the user's captured voice when one exists, and let specificity carry the authenticity. Use whenever a command writes prose a recruiter reads (tailor, cover-letter-writer, resume-section-builder, resume-bullet-writer).
 ---
 
 # Authentic Voice
