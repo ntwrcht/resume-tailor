@@ -1,7 +1,7 @@
 {
   "name": "resume-tailor",
-  "version": "0.1.0",
-  "description": "Career-development toolkit: 11 slash commands for resumes, job descriptions, LinkedIn, interviews, promotions, and networking — tuned for PM and software-engineering careers.",
+  "version": "0.2.0",
+  "description": "Tailor your resume to one job description — coverage verdict, quantified bullets, honest gaps. Never invents a skill or a metric you don't have.",
   "author": {
     "name": "Worachote S.",
     "email": "s.worachote01@gmail.com"
@@ -10,9 +10,8 @@
     "career",
     "resume",
     "job-search",
-    "interview",
-    "linkedin",
-    "promotion",
+    "cover-letter",
+    "ats",
     "product-management",
     "software-engineering"
   ],

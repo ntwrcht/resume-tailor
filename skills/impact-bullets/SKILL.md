@@ -1,6 +1,6 @@
 ---
 name: impact-bullets
-description: Rules for writing quantified, high-signal resume and promo bullets from raw experience. Use when a command needs to turn work into achievement bullets (resume-bullet-writer, tech-resume-optimizer, promotion-packet-writer, linkedin-profile-optimizer).
+description: Rules for writing quantified, high-signal resume bullets from raw experience. Use when a command needs to turn work into achievement bullets (resume-bullet-writer, tailor, resume-section-builder).
 ---
 
 # Impact Bullets

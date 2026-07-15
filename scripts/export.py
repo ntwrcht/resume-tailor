@@ -7,8 +7,8 @@ Graceful fallback chain (never fails silently):
   3. otherwise                 -> keep the .md and print how to enable exports
 
 Usage:
-    python export.py SRC.md --to docx [-o OUT.docx]
-    python export.py SRC.md -o OUT.pdf
+    python3 export.py SRC.md --to docx [-o OUT.docx]
+    python3 export.py SRC.md -o OUT.pdf
 """
 import argparse
 import os

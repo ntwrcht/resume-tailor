@@ -5,15 +5,15 @@
     "email": "s.worachote01@gmail.com"
   },
   "metadata": {
-    "description": "Career-development tools for Claude Code, tuned for PM and software-engineering careers.",
-    "version": "0.1.0"
+    "description": "Resume tailoring for Claude Code that refuses to fabricate — tuned for PM and software-engineering careers.",
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "resume-tailor",
       "source": "./",
-      "description": "11 slash commands for resumes, cover letters, LinkedIn, interviews, promotions, and networking, with a version-managed Resume/ library.",
-      "version": "0.1.0",
+      "description": "5 slash commands for the apply loop: decode a posting, tailor your resume to it, build sections and bullets, and draft the cover letter — filed into a version-managed Resume/ library. Reports honest gaps instead of inventing evidence.",
+      "version": "0.2.0",
       "category": "productivity"
     }
   ]

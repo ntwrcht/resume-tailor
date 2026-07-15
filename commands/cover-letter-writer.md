@@ -12,6 +12,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 ## Load shared modules
 1. Read `${CLAUDE_PLUGIN_ROOT}/skills/ats-keywords/SKILL.md` — identify the role's #1 pain and its must-haves.
 2. Read `${CLAUDE_PLUGIN_ROOT}/skills/star-stories/SKILL.md` — pick ONE proof story that maps to that pain.
+3. Read `${CLAUDE_PLUGIN_ROOT}/skills/authentic-voice/SKILL.md` and apply it to every line you write.
 
 ## Process
 1. **Hook** — open with the specific reason this company/role, not "I am writing to apply."
@@ -22,5 +23,5 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 ## Output
 Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for naming/format.
 - A ~250–300 word letter, ready to send.
-- File it at `Resume/CoverLetters/<Company>_<RoleTag>_CoverLetter.docx` (keep the `.md` source); log/update the tracker row via `scripts/track.py`.
-- Zero clichés ("team player", "fast-paced environment"). Every claim backed by resume evidence — never invent. Keep the user's authentic voice.
+- File it at `Resume/CoverLetters/<Company>_<RoleTag>_CoverLetter.docx` (keep the `.md` source); log/update the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py`.
+- Every claim backed by resume evidence — never invent.

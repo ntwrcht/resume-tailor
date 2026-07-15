@@ -1,6 +1,6 @@
 # Tailored Resume — Output Structure
 
-> The target shape for a resume aimed at ONE role. `/tech-resume-optimizer` produces this
+> The target shape for a resume aimed at ONE role. `/tailor` produces this
 > from your master resume + a JD, then files it via the resume-library convention at
 > `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>.pdf`.
 > Order everything by relevance to the JD — the top of page 1 is prime real estate.
