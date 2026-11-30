@@ -15,7 +15,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 3. Read `${CLAUDE_PLUGIN_ROOT}/skills/authentic-voice/SKILL.md` and apply it to every line you write. A letter is paragraph prose, so finish with its prose-patterns pass.
 
 ## Process
-1. **Version the master.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot` and keep the printed master version id. If it fails, or the master you are using is not the library's `Resume/Master/` file, leave the version blank and tell the user why; never make up an id.
+1. **Version the master.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot` and keep the printed master version id. If it fails, or the master you are using is not the library's `Resume/Master/` file, leave the version out (omit `--master-version`) and tell the user why; never make up an id.
 2. **Hook** — open with the specific reason this company/role, not "I am writing to apply."
 3. **Proof** — one compressed STAR story with a quantified result that matches the top requirement.
 4. **Fit** — 2–3 sentences connecting your evidence to their stated need; mirror their language.

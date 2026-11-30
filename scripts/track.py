@@ -355,7 +355,9 @@ def export_xlsx(app_dir: str, apps: list, log_rows: list) -> str:
 
 
 def check_name(label: str, value):
-    """Refuse a company or role that a spreadsheet would run as a formula."""
+    """Refuse a blank company, or a company or role a spreadsheet would run as a formula."""
+    if label == "company" and not str(value or "").strip():
+        raise TrackerError("the company name is blank")
     if value is not None and str(value).startswith(FORMULA_STARTS):
         raise TrackerError(f"{label} {value!r} starts with a character spreadsheets treat as a formula; "
                            "remove it and run again")
@@ -371,7 +373,9 @@ def has_progressed(app: dict, log_rows: list) -> bool:
 def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
     """Update or add the application; return (action, log entry or None).
 
-    A status change for a role the company lacks is refused as a likely misspelling.
+    --status Applied with --date on an existing application only corrects its application
+    date, whatever its status. A status change for a role the company lacks is refused
+    as a likely misspelling.
     Once an application has moved past Applied, its master version, resume, and JD copy
     are what the employer saw, so changing them is refused: applying again is a new
     application with its own role.
@@ -406,7 +410,12 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
                          "Status": app["Status"], "Note": args.log_note or ""}
 
     app = apps[index]
-    if not args.fill_blank and has_progressed(app, log_rows):
+    progressed = has_progressed(app, log_rows)
+    if status == "Applied" and args.date:
+        app["Date"] = when
+        return "updated", {"Date": when, "Company": app["Company"], "Role": app["Role"],
+                           "Status": "Applied", "Note": args.log_note or "application date set by the user"}
+    if not args.fill_blank and progressed:
         changed = [f for f in SENT_FIELDS if fields[f] is not None and fields[f] != app.get(f)]
         if changed:
             raise TrackerError(f"{app['Company']}, {app['Role']} has moved past Applied "
@@ -414,13 +423,12 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
                                "stay as the employer saw them. To record a new application, pass a "
                                f"distinguishing --role, such as \"{app['Role']} ({when[:7]})\"")
     if args.fill_blank:
-        app.update({k: v for k, v in fields.items() if v is not None and not app.get(k)})
-        return "updated", None
+        skipped = progressed and any(fields[f] is not None and not app.get(f) for f in SENT_FIELDS)
+        app.update({k: v for k, v in fields.items()
+                    if v is not None and not app.get(k) and not (progressed and k in SENT_FIELDS)})
+        return ("updated (its master version stays unrecorded: the resume went out before this)"
+                if skipped else "updated"), None
     app.update({k: v for k, v in fields.items() if v is not None})
-    if status == "Applied" == app.get("Status") and args.date and when != app.get("Date"):
-        app["Date"] = when
-        return "updated", {"Date": when, "Company": app["Company"], "Role": app["Role"],
-                           "Status": "Applied", "Note": args.log_note or "application date set by the user"}
     if status is None or status == app.get("Status"):
         return "updated", None
     app["Status"] = status
@@ -456,9 +464,12 @@ def main(argv=None) -> int:
         action, entry = apply_change(args, apps, log_rows + imported_log)
     except TrackerError as exc:
         if imported_log:
-            write_csv(apps_path, COLUMNS, apps)
-            write_csv(log_path, LOG_COLUMNS, log_rows + imported_log)
-            finish_import(renames)
+            try:
+                write_csv(apps_path, COLUMNS, apps)
+                write_csv(log_path, LOG_COLUMNS, log_rows + imported_log)
+                finish_import(renames)
+            except OSError:
+                messages.append("the 0.2 import could not be saved either; it will run again next time")
         print("\n".join(messages + [f"error: {exc}"]), file=sys.stderr)
         return 2
 
@@ -482,7 +493,10 @@ def main(argv=None) -> int:
     for message in messages:
         print(message)
     logged = f", logged {entry['Status']} on {entry['Date']}" if entry else ""
-    print(f"{action} {describe(apps, args)} in {apps_path}{logged}")
+    verb, _, note = action.partition(" (")
+    print(f"{verb} {describe(apps, args)} in {apps_path}{logged}")
+    if note:
+        print(note.rstrip(")"))
     print(export_xlsx(app_dir, apps, log_rows))
     return 0
 

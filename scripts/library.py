@@ -62,6 +62,11 @@ def history(log_rows: list) -> dict:
     return seen
 
 
+def cell(value) -> str:
+    """Text safe inside a Markdown table cell."""
+    return str(value).replace("|", "\\|")
+
+
 def describe(app: dict) -> str:
     role = f", {app['Role']}" if app.get("Role") else ""
     return f"{app.get('Company')}{role}"
@@ -160,7 +165,7 @@ def report(root: str, today) -> str:
         lines += ["| Master version | Counted | Heard back | Rate | 95% range |", "|---|---:|---:|---:|---|"]
         for label, n, k in versions:
             lo, hi = wilson(k, n)
-            lines.append(f"| {label} | {n} | {k} | {pct(k / n)} | {pct(lo)} to {pct(hi)} |")
+            lines.append(f"| {cell(label)} | {n} | {k} | {pct(k / n)} | {pct(lo)} to {pct(hi)} |")
         lines.append("")
     waiting = sum(1 for i in items if not i["counted"] and i["status"] != "Withdrawn")
     lines.append(f"Heard back means the application reached Screen or later. An application counts "
@@ -170,18 +175,18 @@ def report(root: str, today) -> str:
     if unknown:
         names = "; ".join(f"{describe(a)} ({a.get('Status')})" for a in unknown)
         lines.append(f"Statuses outside the eight count as no reply until you set them with /library log: {names}.")
-    undated = [i["app"] for i in items if i["age"] is None]
+    undated = [i["app"] for i in items if i["age"] is None and i["status"] not in END_STATES]
     if undated:
         names = "; ".join(f"{describe(a)} ({a.get('Date') or 'blank'})" for a in undated)
-        lines.append(f"Dates not in YYYY-MM-DD form, so these are never counted or followed up: {names}. "
-                     "Fix them in applications.csv.")
+        lines.append(f"Dates not in YYYY-MM-DD form, so these get no follow-ups and count only once they "
+                     f"reach an end state: {names}. Set each with `/library log <company> Applied` and the date.")
     sources = rate_rows(items, "Source")
     if sources:
         lines += ["", "### By source (versions are not compared within a source)", "",
                   "| Source | Counted | Heard back | Rate | 95% range |", "|---|---:|---:|---:|---|"]
         for label, n, k in sources:
             lo, hi = wilson(k, n)
-            lines.append(f"| {label} | {n} | {k} | {pct(k / n)} | {pct(lo)} to {pct(hi)} |")
+            lines.append(f"| {cell(label)} | {n} | {k} | {pct(k / n)} | {pct(lo)} to {pct(hi)} |")
 
     actions = []
     for item in sorted(items, key=lambda i: -(i["age"] or 0)):
@@ -240,6 +245,8 @@ def snapshot(root: str, master: str, today) -> str:
     existing = glob.glob(os.path.join(glob.escape(versions_dir), f"*_{version}.md"))
     if existing:
         return f"master version {version} (already saved as {existing[0]})"
+    if os.path.exists(versions_dir) and not os.path.isdir(versions_dir):
+        raise SystemExit(f"{versions_dir} exists but is not a folder; rename it, then take the snapshot")
     os.makedirs(versions_dir, exist_ok=True)
     stem = os.path.basename(master)
     last = stem.split("_Master_Resume")[0] if "_Master_Resume" in stem else os.path.splitext(stem)[0]

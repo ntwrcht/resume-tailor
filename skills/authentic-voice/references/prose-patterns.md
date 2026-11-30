@@ -4,8 +4,6 @@ The final pass on paragraph prose a recruiter reads: cover letters and resume su
 
 ## Where it applies
 
-The examples below are illustrations about made-up people. Never copy their facts into a user's text.
-
 - **Paragraph prose only.** Cover letters and summary paragraphs. Never run it on bullets, skills lists, headings, or tables: resume bullets have their own conventions, set by `impact-bullets`.
 - **After the content is settled.** Run it once the facts are chosen and checked, before the text is filed or shown.
 - **Return only the final text.** No draft, no list of what changed.
@@ -32,6 +30,8 @@ If the master resume has a voice sample, match its sentence length, word choice,
 1. **Mark the tells.** Read the whole text once and mark every pattern below, strongest first. Look at paragraph shape too: a contrast split across two sentences, or three parallel claims, is the same tell at a larger scale.
 2. **Rewrite.** State each point directly. If a sentence stays awkward after a patch, rewrite the paragraph around its main point. Vary sentence length.
 3. **Check.** Read it aloud. Then check the draft against the source: did the rewrite add or drop a fact, number, name, or date? Search again for the tells that most often survive: contrasts (1), closers (2), triads (6), dashes (8).
+
+The examples below are illustrations about made-up people. Never copy their facts into a user's text.
 
 ## Staging instead of stating
 

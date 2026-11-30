@@ -16,7 +16,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 4. Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for structure, naming, lineage, and the tracker.
 
 ## Process
-1. **Version the master.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot` and keep the printed master version id. If it fails, or the master you are using is not the library's `Resume/Master/` file, leave the version blank everywhere and tell the user why; never make up an id.
+1. **Version the master.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot` and keep the printed master version id. If it fails, or the master you are using is not the library's `Resume/Master/` file, leave the version out everywhere (omit `--master-version`, so a stored one is never wiped) and tell the user why; never make up an id.
 2. **Analyze the JD** → weighted requirements table + must-have coverage ratio (ats-keywords).
 3. **Map** each strong/must-have requirement to real evidence in the resume. Mark ✅ / ⚠️ / ❌.
 4. **Rewrite** the top experience bullets to surface matched evidence first, quantified (impact-bullets). Mirror the JD's exact keyword spelling. Never invent skills or metrics — flag missing-but-untrue as gaps.
