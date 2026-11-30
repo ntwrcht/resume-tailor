@@ -15,7 +15,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for the tracker, the
 
 ## `log <company> <status> [note]`
 1. Map the user's words to one status: Applied, Screen, Onsite, Offer, Rejected, On hold, Withdrawn, Ghosted. A phone screen is Screen. Ghosted is recorded only when the user says so.
-2. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company "<company>" --status "<status>"`. Add `--date YYYY-MM-DD` when the user gives a date, `--log-note '<note>'` for a note (single quotes, so `$` and backticks stay literal; write an apostrophe as `'\''`), and `--source "<source>"` when the user says how they found the role.
+2. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company '<company>' --status '<status>'`. Quote every value in single quotes, so `$` and backticks stay literal; write an apostrophe as `'\''`. Add `--date YYYY-MM-DD` when the user gives a date, `--log-note '<note>'` for a note, and `--source '<source>'` when the user says how they found the role.
 3. If it exits 2, read its message. Several applications or an unknown role: show the roles it lists, ask which one, and rerun with `--role`. No application for that company yet: ask for the role, the category, and the date they applied, then add it with `--role`, `--category`, and `--date`, and log the new status with a second call. A date that is not YYYY-MM-DD: ask for the date again.
 4. Confirm in one line: company, role, new status, date.
 

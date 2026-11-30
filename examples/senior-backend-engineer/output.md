@@ -11,8 +11,9 @@
 > `templates/job-description.md` shape), not reproduced here. No PDF was exported: the run's
 > export call ended in `; echo "exit=$?"`, which the `Bash(python3:*)` permission above did not
 > cover, so it was refused, and pandoc was not installed on the machine either. The run used the
-> commands as of commit `4db42a2`; later commits changed `/tailor`'s tracker step (it now passes
-> `--role` and no `--status`) and its pre-approved tools, not the shape of this output.
+> plugin as of commit `4db42a2`; later commits changed `/tailor`'s tracker step (it now passes
+> `--role` and no `--status`), its pre-approved tools, and some skill wording, not the shape of
+> this output.
 >
 > **Your run will differ in wording.** What should not differ: the coverage verdict after
 > tailoring, and which requirements land in the ❌ list. The "before" score is a judgment call

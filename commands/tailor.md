@@ -16,7 +16,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 4. Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for structure, naming, lineage, and the tracker.
 
 ## Process
-1. **Version the master.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot` and keep the printed master version id. If it fails, leave the version blank everywhere and tell the user why; never make up an id.
+1. **Version the master.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot` and keep the printed master version id. If it fails, or the master you are using is not the library's `Resume/Master/` file, leave the version blank everywhere and tell the user why; never make up an id.
 2. **Analyze the JD** → weighted requirements table + must-have coverage ratio (ats-keywords).
 3. **Map** each strong/must-have requirement to real evidence in the resume. Mark ✅ / ⚠️ / ❌.
 4. **Rewrite** the top experience bullets to surface matched evidence first, quantified (impact-bullets). Mirror the JD's exact keyword spelling. Never invent skills or metrics — flag missing-but-untrue as gaps.
@@ -24,8 +24,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 
 ## Output
 1. **Coverage** — before/after must-have ratio + requirements table.
-2. **Tailored resume** — rewritten to the `templates/tailored-resume.md` shape, its first line the lineage comment from resume-library. Infer Category from the JD and file it at `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>` (export `.pdf`; keep the `.md` source).
+2. **Tailored resume** — rewritten to the `templates/tailored-resume.md` shape, its first line the lineage comment from resume-library. Infer Category from the JD and file it at `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>` (export `.pdf`; keep the `.md` source). If a file with that name exists, ask before overwriting it.
 3. **JD copy**: save the posting, in the `templates/job-description.md` shape with the full posting text, beside it as `<same name>_JD.md`.
-4. **Track it** — add or update the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py` with `--company`, `--role`, `--category`, `--master-version`, `--resume`, `--jd`, `--jd-copy`, and `--source` if the user said how they found the role. Pass no `--status`: a new row starts at Applied, and an existing row keeps the status the user gave it. If it exits 2 because that role's application is closed, ask the user whether this is a new application and rerun with the role it suggests.
+4. **Track it** — add or update the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py` with `--company`, `--role`, `--category`, `--master-version`, `--resume`, `--jd`, `--jd-copy`, and `--source` if the user said how they found the role, each value in single quotes. Pass no `--status`: a new row starts at Applied, and an existing row keeps the status the user gave it. If it exits 2 because that application has moved past Applied, ask the user whether this is a new application and rerun with the role it suggests.
 5. **Gaps to address** — honest ❌ list with the nearest transferable evidence, each `⚠️ confirm:` assumption called out.
 Lead with the coverage verdict (pyramid principle).

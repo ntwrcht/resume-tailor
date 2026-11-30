@@ -22,6 +22,7 @@ def export_with_pandoc(src: str, out: str) -> None:
 
 
 def export_docx_python(src: str, out: str) -> bool:
+    """Write a basic .docx; HTML comments, such as the lineage stamp, stay out of it."""
     try:
         from docx import Document  # python-docx
     except ImportError:
@@ -32,7 +33,6 @@ def export_docx_python(src: str, out: str) -> bool:
     with open(src, encoding="utf-8") as fh:
         for raw in fh.read().splitlines():
             line = raw.rstrip()
-            # HTML comments (such as the lineage stamp) stay in the source, not the document.
             if in_comment or line.lstrip().startswith("<!--"):
                 in_comment = "-->" not in line
                 continue

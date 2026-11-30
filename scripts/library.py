@@ -129,8 +129,8 @@ def version_verdict(rows: list) -> str:
 
 def report(root: str, today) -> str:
     app_dir = os.path.join(root, "Resume", "Applications")
-    apps = track.read_csv(os.path.join(app_dir, track.APPS_FILE), track.REQUIRED_APP_COLUMNS)
-    log_rows = track.read_csv(os.path.join(app_dir, track.LOG_FILE), track.REQUIRED_LOG_COLUMNS)
+    apps = track.read_csv(os.path.join(app_dir, track.APPS_FILE), exact=track.COLUMNS)
+    log_rows = track.read_csv(os.path.join(app_dir, track.LOG_FILE), exact=track.LOG_COLUMNS)
     notes = []
     imported_log = []
     if os.path.isdir(app_dir):
@@ -161,6 +161,10 @@ def report(root: str, today) -> str:
     lines.append(f"Heard back means the application reached Screen or later. An application counts "
                  f"once it is {COUNT_AFTER_DAYS} days old or at an end state; one withdrawn before any "
                  f"reply is left out. Not counted yet: {waiting}.")
+    unknown = [i["app"] for i in items if i["status"] not in track.STATUSES]
+    if unknown:
+        names = "; ".join(f"{describe(a)} ({a.get('Status')})" for a in unknown)
+        lines.append(f"Statuses outside the eight count as no reply until you set them with /library log: {names}.")
     undated = [i["app"] for i in items if i["age"] is None]
     if undated:
         names = "; ".join(f"{describe(a)} ({a.get('Date') or 'blank'})" for a in undated)

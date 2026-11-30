@@ -22,9 +22,9 @@ For each needed document (resume or JD), in order — stop at the first hit:
 1. **Explicit path/URL** in the command argument → use it (fetch URLs).
 2. **Library / working-dir file** — resume at `Resume/Master/<LastName>_Master_Resume.md`, JD at `./jd.md` → use it.
 3. **Content already pasted** in the conversation → use it.
+4. **Nothing found → collect it** (below).
 
 A command that files a document needs the master as `Resume/Master/<LastName>_Master_Resume.md` so it can record a version. When the master came from a path outside the library (a PDF, a `.docx`, any other file) or from a paste, save it there first as Markdown in the master-resume template's shape, asking first per the rules below, and never inventing what the source does not say.
-4. **Nothing found → collect it** (below).
 
 ## Collecting (the intake interview)
 
