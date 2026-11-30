@@ -11,7 +11,9 @@
 > `templates/job-description.md` shape), not reproduced here. No PDF was exported: the run's
 > export call ended in `; echo "exit $?"`, which the `Bash(python3:*)` permission above did not
 > cover, so it was refused, and pandoc was not installed on the machine either. The reply gives
-> only the second reason.
+> only the second reason. A later commit (`311225f`) added two lines to `/tailor`: tell the user
+> how to correct the Applied date or log Withdrawn, and add `_2` instead of overwriting a filed
+> name. Neither changes the shape of this output.
 >
 > **Your run will differ in wording.** What should not differ: the coverage verdict after
 > tailoring, and which requirements land in the ❌ list. The "before" score is a judgment call
