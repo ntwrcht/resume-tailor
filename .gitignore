@@ -12,3 +12,6 @@ __pycache__/
 # not part of the plugin deliverable). Recoverable via skills-lock.json.
 .agents/
 .claude/
+
+# Eval run output
+evals/results/
