@@ -28,9 +28,14 @@ def export_docx_python(src: str, out: str) -> bool:
         return False
 
     doc = Document()
+    in_comment = False
     with open(src, encoding="utf-8") as fh:
         for raw in fh.read().splitlines():
             line = raw.rstrip()
+            # HTML comments (such as the lineage stamp) stay in the source, not the document.
+            if in_comment or line.lstrip().startswith("<!--"):
+                in_comment = "-->" not in line
+                continue
             if line.startswith("### "):
                 doc.add_heading(line[4:], level=3)
             elif line.startswith("## "):

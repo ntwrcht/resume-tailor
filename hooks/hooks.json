@@ -1,0 +1,17 @@
+{
+  "description": "Keeps user data out of the plugin folder: refuses Write and Edit calls under ${CLAUDE_PLUGIN_ROOT}.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guard_plugin_root.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

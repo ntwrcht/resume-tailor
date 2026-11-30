@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Report on the resume library, and snapshot master resume versions.
+
+report    Applications by status, follow-ups that are due, applications to mark
+          Ghosted, and response rates by master version with Wilson 95% ranges.
+          It never changes a status; only `track.py` (via /library log) does.
+snapshot  Save a dated copy of the master resume under Resume/Master/versions/
+          when its content has no copy yet, and print its 7-character version id.
+
+Stdlib only. Reads the CSV tracker that track.py writes.
+
+Usage:
+    python3 library.py report [--root DIR] [--today YYYY-MM-DD]
+    python3 library.py snapshot [--root DIR] [--master PATH] [--today YYYY-MM-DD]
+"""
+import argparse
+import glob
+import hashlib
+import math
+import os
+import shutil
+import sys
+from datetime import date, datetime
+
+import track
+
+HEARD_BACK = {"Screen", "Onsite", "Offer"}
+END_STATES = {"Offer", "Rejected", "Withdrawn", "Ghosted"}
+COUNT_AFTER_DAYS = 30
+FOLLOW_UP_DAYS = (7, 14)
+GHOSTED_AFTER_DAYS = 30
+Z = 1.96
+NOT_RECORDED = "not recorded"
+
+
+def parse_day(text):
+    try:
+        return datetime.strptime(str(text).strip()[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def wilson(heard: int, n: int) -> tuple:
+    """Wilson score interval for heard/n at 95%, as (low, high) fractions."""
+    p = heard / n
+    denom = 1 + Z * Z / n
+    centre = (p + Z * Z / (2 * n)) / denom
+    half = Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
+def pct(x: float) -> str:
+    return f"{round(x * 100)}%"
+
+
+def history(log_rows: list) -> dict:
+    """Statuses each application has held, keyed by (company, role), oldest first."""
+    seen = {}
+    for entry in sorted(log_rows, key=lambda e: e.get("Date", "")):
+        seen.setdefault(track.key(entry.get("Company"), entry.get("Role")), []).append(entry)
+    return seen
+
+
+def describe(app: dict) -> str:
+    role = f", {app['Role']}" if app.get("Role") else ""
+    return f"{app.get('Company')}{role}"
+
+
+def classify(apps: list, log_rows: list, today) -> list:
+    """Per application: age, whether it heard back, and whether it counts toward rates."""
+    past = history(log_rows)
+    out = []
+    for app in apps:
+        entries = past.get(track.key(app.get("Company"), app.get("Role")), [])
+        statuses = [e.get("Status") for e in entries] + [app.get("Status")]
+        applied = parse_day(app.get("Date"))
+        age = (today - applied).days if applied else None
+        heard = any(s in HEARD_BACK for s in statuses)
+        status = app.get("Status") or "Applied"
+        if status == "Withdrawn" and not heard:
+            counted = False
+        else:
+            counted = status in END_STATES or (age is not None and age >= COUNT_AFTER_DAYS)
+        changed = any(s and s != "Applied" for s in statuses)
+        out.append({"app": app, "age": age, "heard": heard, "counted": counted,
+                    "status": status, "changed": changed})
+    return out
+
+
+def rate_rows(items: list, field: str) -> list:
+    """(label, counted, heard back) per value of field, over counted applications."""
+    groups = {}
+    for item in items:
+        if not item["counted"]:
+            continue
+        label = item["app"].get(field) or NOT_RECORDED
+        n, k = groups.get(label, (0, 0))
+        groups[label] = (n + 1, k + int(item["heard"]))
+    return sorted((label, n, k) for label, (n, k) in groups.items())
+
+
+def version_verdict(rows: list) -> str:
+    rows = [r for r in rows if r[0] != NOT_RECORDED]
+    if not rows:
+        return ("No counted application records a master version yet, so there is nothing to compare. "
+                f"An application counts once it is {COUNT_AFTER_DAYS} days old or has reached an end state.")
+    if len(rows) == 1:
+        label, n, k = rows[0]
+        return (f"Only master version {label} has counted applications ({k} of {n} heard back), "
+                "so there is nothing to compare it with.")
+    ranges = {label: wilson(k, n) for label, n, k in rows}
+    separated = []
+    for a, n_a, k_a in rows:
+        for b, n_b, k_b in rows:
+            if a < b:
+                lo_a, hi_a = ranges[a]
+                lo_b, hi_b = ranges[b]
+                if hi_a < lo_b or hi_b < lo_a:
+                    better, worse = (a, b) if lo_a > hi_b else (b, a)
+                    separated.append(f"{better} heard back more often than {worse}")
+    counts = "; ".join(f"{label}: {k} of {n} heard back" for label, n, k in rows)
+    if not separated:
+        return (f"Too few applications to tell. {counts}. Every pair of 95% ranges overlaps, "
+                "so the difference could be chance.")
+    return (f"{'; '.join(separated)} (their 95% ranges do not overlap). {counts}. "
+            "Source mix and timing can still explain a gap; check the source table.")
+
+
+def report(root: str, today) -> str:
+    app_dir = os.path.join(root, "Resume", "Applications")
+    apps = track.read_csv(os.path.join(app_dir, track.APPS_FILE))
+    log_rows = track.read_csv(os.path.join(app_dir, track.LOG_FILE))
+    notes = []
+    imported_log = []
+    if os.path.isdir(app_dir):
+        notes = track.import_legacy(app_dir, apps, imported_log)
+        if imported_log:
+            track.write_csv(os.path.join(app_dir, track.APPS_FILE), track.COLUMNS, apps)
+            log_rows += imported_log
+            track.write_csv(os.path.join(app_dir, track.LOG_FILE), track.LOG_COLUMNS, log_rows)
+
+    lines = [f"# Application library ({today.isoformat()})", ""]
+    lines += [f"_{n}_" for n in notes] + ([""] if notes else [])
+    if not apps:
+        lines.append("No applications tracked yet. /tailor and /cover-letter-writer add them, "
+                     "and /library log records status changes.")
+        return "\n".join(lines)
+
+    items = classify(apps, log_rows, today)
+    versions = rate_rows(items, "Master version")
+    lines += ["## Response rate by master version", "", version_verdict(versions), ""]
+    if versions:
+        lines += ["| Master version | Counted | Heard back | Rate | 95% range |", "|---|---:|---:|---:|---|"]
+        for label, n, k in versions:
+            lo, hi = wilson(k, n)
+            lines.append(f"| {label} | {n} | {k} | {pct(k / n)} | {pct(lo)} to {pct(hi)} |")
+        lines.append("")
+    waiting = sum(1 for i in items if not i["counted"] and i["status"] != "Withdrawn")
+    lines.append(f"Heard back means the application reached Screen or later. An application counts "
+                 f"once it is {COUNT_AFTER_DAYS} days old or at an end state; one withdrawn before any "
+                 f"reply is left out. Not counted yet: {waiting}.")
+    sources = rate_rows(items, "Source")
+    if sources:
+        lines += ["", "### By source (versions are not compared within a source)", "",
+                  "| Source | Counted | Heard back | Rate |", "|---|---:|---:|---:|"]
+        lines += [f"| {label} | {n} | {k} | {pct(k / n)} |" for label, n, k in sources]
+
+    actions = []
+    for item in sorted(items, key=lambda i: -(i["age"] or 0)):
+        if item["status"] != "Applied" or item["changed"] or item["age"] is None:
+            continue
+        app, age = item["app"], item["age"]
+        if age >= GHOSTED_AFTER_DAYS:
+            actions.append(f"- Suggest Ghosted: {describe(app)}, applied {app.get('Date')}, {age} days "
+                           f"with no reply. Confirm with `/library log {app.get('Company')} Ghosted`.")
+        elif age >= FOLLOW_UP_DAYS[1]:
+            actions.append(f"- Second follow-up due: {describe(app)}, applied {app.get('Date')}, day {age}.")
+        elif age >= FOLLOW_UP_DAYS[0]:
+            actions.append(f"- First follow-up due: {describe(app)}, applied {app.get('Date')}, day {age}.")
+        if app.get("Next action"):
+            actions.append(f"  Next action on file: {app['Next action']}")
+    lines += ["", "## Act on these", ""] + (actions or ["Nothing due."])
+
+    lines += ["", "## Applications by status"]
+    for status in track.STATUSES:
+        group = [i for i in items if i["status"] == status]
+        if not group:
+            continue
+        lines += ["", f"### {status} ({len(group)})"]
+        for item in sorted(group, key=lambda i: i["app"].get("Date", "")):
+            app = item["app"]
+            extra = ", ".join(x for x in (app.get("Master version"), app.get("Source")) if x)
+            lines.append(f"- {app.get('Date')} {describe(app)}" + (f" ({extra})" if extra else ""))
+    return "\n".join(lines)
+
+
+def find_master(root: str, explicit):
+    if explicit:
+        return explicit
+    found = sorted(glob.glob(os.path.join(root, "Resume", "Master", "*_Master_Resume.md")))
+    if len(found) == 1:
+        return found[0]
+    if not found:
+        raise SystemExit("no master resume at Resume/Master/<LastName>_Master_Resume.md; pass --master")
+    raise SystemExit("several master resumes found; pass --master: " + ", ".join(found))
+
+
+def snapshot(root: str, master: str, today) -> str:
+    with open(master, "rb") as fh:
+        version = hashlib.sha256(fh.read()).hexdigest()[:7]
+    versions_dir = os.path.join(root, "Resume", "Master", "versions")
+    existing = glob.glob(os.path.join(versions_dir, f"*_{version}.md"))
+    if existing:
+        return f"master version {version} (already saved as {existing[0]})"
+    os.makedirs(versions_dir, exist_ok=True)
+    stem = os.path.basename(master)
+    last = stem.split("_Master_Resume")[0] if "_Master_Resume" in stem else os.path.splitext(stem)[0]
+    target = os.path.join(versions_dir, f"{last}_Master_{today.isoformat()}_{version}.md")
+    shutil.copyfile(master, target)
+    return f"master version {version} (saved {target})"
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Library report and master snapshots.")
+    parser.add_argument("action", choices=["report", "snapshot"])
+    parser.add_argument("--root", default=".", help="Directory containing Resume/ (default: cwd)")
+    parser.add_argument("--master", default=None, help="Master resume .md (default: the one in Resume/Master/)")
+    parser.add_argument("--today", default=None, help="YYYY-MM-DD; for testing")
+    args = parser.parse_args(argv)
+    root = os.path.abspath(args.root)
+    today = parse_day(args.today) if args.today else date.today()
+    if today is None:
+        raise SystemExit(f"--today must be YYYY-MM-DD, got {args.today!r}")
+    if args.action == "report":
+        print(report(root, today))
+    else:
+        print(snapshot(root, find_master(root, args.master), today))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
