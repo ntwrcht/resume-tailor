@@ -1,4 +1,6 @@
-# VHS tape for the README demo GIF.
+# VHS tape for an optional LIVE recording of the demo.
+# The committed docs/demo.gif is built by docs/make_demo_gif.py from verbatim output;
+# running this tape overwrites it with a live recording instead.
 #   Install:  brew install vhs
 #   Record:   vhs docs/demo.tape   →  docs/demo.gif
 #

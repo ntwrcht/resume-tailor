@@ -23,7 +23,10 @@ python3 -m py_compile scripts/*.py                    # scripts must compile
 python3 scripts/init_library.py --root /tmp/rt-check  # smoke-test the scaffold
 claude plugin validate .                              # manifest, commands, skills, hook
 claude plugin eval . --trust-plugin --no-publish --threshold 0.8 --allow-tools Write Edit Bash  # bills your account
+python3 docs/make_demo_gif.py                         # rebuild docs/demo.gif from output.md (needs Pillow)
 ```
+
+`docs/demo.gif` is a replay drawn from verbatim output, not a screen recording; rebuild it whenever `examples/*/output.md` is regenerated (see `docs/RECORDING.md`).
 
 Eval cases live in `evals/<case>/` (a `prompt.md` with inline fixtures plus `graders/`); results go to the git-ignored `evals/results/`. Granting Bash runs the cases in the OS sandbox, which refuses to start while `~/.ssh` contains a symbolic link.
 
