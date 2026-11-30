@@ -6,7 +6,7 @@ The final pass on paragraph prose a recruiter reads: cover letters and resume su
 
 - **Paragraph prose only.** Cover letters and summary paragraphs. Never run it on bullets, skills lists, headings, or tables: resume bullets have their own conventions, set by `impact-bullets`.
 - **After the content is settled.** Run it once the facts are chosen and checked, before the text is filed or shown.
-- **Return only the final text.** No draft, no list of what changed.
+- **The pass returns only the final text.** It adds no draft or change list of its own; a command's own notes to the user stay as the command asks.
 
 ## Resume conventions this pass leaves alone
 
@@ -19,7 +19,7 @@ The final pass on paragraph prose a recruiter reads: cover letters and resume su
 
 ## Never add a fact
 
-Keep every supported claim. You may shorten, merge or split sentences, and reorder paragraphs. Do not add a fact, name, number, date, title, tool, or result that is not in the user's master resume, their notes, or the posting. If a sentence needs a detail you do not have, write a simpler sentence or leave a `⚠️ confirm:` flag. Dropping a supported claim is also an error unless a pattern below calls for cutting it. This is the honesty rule; voice changes how a true thing is said, never what is claimed.
+Keep every supported claim. You may shorten, merge or split sentences, and reorder paragraphs. Facts about the user (skills, tools, titles, dates, spans, numbers, results) come only from the master resume or the user's notes; the posting supplies facts about the employer and the role, never about the user. Merging sentences never merges facts: a span, count, or date that belongs to one claim never moves to another ("led the team for two years" does not make "two years of pricing work"). If a sentence needs a detail you do not have, write a simpler sentence or leave a `⚠️ confirm:` flag. Dropping a supported claim is also an error unless a pattern below calls for cutting it. This is the honesty rule; voice changes how a true thing is said, never what is claimed.
 
 ## Voice
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`resume-tailor` is a **Claude Code plugin** (not a running app) — 6 slash commands for one loop: a job description in, a tailored application artifact out, plus the user's own record of what they sent and how it went. There is no build step and no server. The "code" is authored Markdown (commands + skills), four small stdlib Python helper scripts, and one plugin hook. You develop it by editing those files, not by compiling anything.
+`resume-tailor` is a **Claude Code plugin** (not a running app) — 6 slash commands for one loop: a job description in, a tailored application artifact out, plus the user's own record of what they sent and how it went. There is no build step and no server. The "code" is authored Markdown (commands + skills), four small stdlib Python helper scripts, and one plugin hook (itself a fifth stdlib script). You develop it by editing those files, not by compiling anything.
 
 ## Scope — what belongs here
 

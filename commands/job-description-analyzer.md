@@ -22,5 +22,5 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 1. **Verdict first** — should the user apply? Coverage ratio + one-line rationale.
 2. **Requirements table** — requirement · weight · status · evidence/gap.
 3. **What they're really hiring for** — 2–3 bullets on subtext.
-4. **Knockout questions**: each knockout as a question the user answers truthfully (e.g. "Are you authorized to work in the US without sponsorship?"), noting which ones the resume cannot settle. Never suggest wording that sidesteps one.
+4. **Knockout questions** (use this heading): each knockout as a question the user answers truthfully (e.g. "Are you authorized to work in the US without sponsorship?"), noting which ones the resume cannot settle. Never suggest wording that sidesteps one.
 5. **Highest-leverage fixes** — ranked list to raise coverage before applying.

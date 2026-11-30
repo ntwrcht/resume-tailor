@@ -256,6 +256,10 @@ def import_legacy(app_dir: str, apps: list, log_rows: list, renames: list) -> li
             continue
         known = {key(a.get("Company"), a.get("Role")) for a in apps}
         imported, odd, skipped = 0, [], []
+        dropped = sorted({c for row in rows for c in row if c and c not in COLUMNS})
+        if dropped:
+            messages.append(f"columns in {path} that the tracker does not keep: {', '.join(dropped)}; "
+                            "their values stay in the backup")
         for row in rows:
             if not row.get("Company"):
                 continue
@@ -406,6 +410,9 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
         "Resume file": args.resume, "Cover letter file": args.cover, "JD link": args.jd,
         "JD copy": args.jd_copy, "Next action": args.next_action, "Notes": args.notes,
     }
+    if args.master_version is not None and not re.fullmatch(r"[0-9a-f]{7}", args.master_version):
+        raise TrackerError(f"--master-version must be the 7 hex characters library.py snapshot prints, "
+                           f"got {args.master_version!r}; leave it out when there is no snapshot")
     if args.role is None and any(fields[k] is not None for k in LINEAGE_FIELDS):
         raise TrackerError("pass --role with --category, --master-version, --resume, --cover, --jd, or "
                            "--jd-copy, so they land on the right application")
@@ -432,6 +439,9 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
     app = apps[index]
     check_files(apps, index, fields)
     progressed = has_progressed(app, log_rows)
+    if status == "Applied" and not args.date and not args.fill_blank and progressed:
+        raise TrackerError(f"{app['Company']}, {app['Role']} has moved past Applied (now {app['Status']}); "
+                           "logging Applied would undo that. Pass --date to correct the application date")
     if not args.fill_blank and progressed:
         changed = [f for f in SENT_FIELDS if fields[f] is not None and fields[f] != app.get(f)]
         if changed:
@@ -441,10 +451,12 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
                                f"distinguishing --role, such as \"{app['Role']} ({when[:7]})\"")
     if args.fill_blank:
         skipped = progressed and any(fields[f] is not None and not app.get(f) for f in SENT_FIELDS)
+        kept = [f"{k} ({app[k]})" for k, v in fields.items() if v is not None and app.get(k) and app[k] != v]
         app.update({k: v for k, v in fields.items()
                     if v is not None and not app.get(k) and not (progressed and k in SENT_FIELDS)})
-        return ("updated (its master version stays unrecorded: the resume went out before this)"
-                if skipped else "updated"), None
+        notes = (["its master version stays unrecorded: the resume went out before this"] if skipped else []) + \
+            ([f"left as they were: {', '.join(kept)}"] if kept else [])
+        return ("updated (" + "; ".join(notes) + ")") if notes else "updated", None
     app.update({k: v for k, v in fields.items() if v is not None})
     if status == "Applied" and args.date:
         app["Date"] = when
@@ -518,7 +530,8 @@ def main(argv=None) -> int:
         print(message)
     logged = f", logged {entry['Status']} on {entry['Date']}" if entry else ""
     verb, _, note = action.partition(" (")
-    print(f"{verb} {describe(apps, args)} in {apps_path}{logged}")
+    who = f"{entry['Company']}, {entry['Role']}" if entry and entry.get("Role") else describe(apps, args)
+    print(f"{verb} {who} in {apps_path}{logged}")
     if note:
         print(note.rstrip(")"))
     print(export_xlsx(app_dir, apps, log_rows))

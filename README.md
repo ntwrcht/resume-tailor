@@ -38,7 +38,7 @@ What it gives back is a coverage verdict, a tailored resume, and an honest list 
 
 Then it keeps the record. `/library` shows your applications by status, the follow-ups that are due, and how often each version of your master resume heard back. With the handful of applications one person sends, the usual answer is "too few applications to tell", and it says so.
 
-> Your files stay in your `Resume/` folder. Text you process goes to your model provider under your account's terms. The plugin ships blank templates, and a hook refuses any file write or edit (Write, Edit, MultiEdit, NotebookEdit) inside its own folder.
+> Your files stay in your `Resume/` folder. Text you process goes to your model provider under your account's terms. The plugin ships blank templates, and a hook refuses Claude's file tools (Write, Edit, MultiEdit, NotebookEdit) inside its own folder.
 
 ---
 
@@ -174,7 +174,7 @@ A filed document is never overwritten: a second file with the same name gets `_2
 | Requirement | Needed for | Notes |
 |---|---|---|
 | **[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)** | Everything | The plugin runs inside it. |
-| **Python 3.8+** | Library, export, tracker | Ships with most systems. |
+| **Python 3.8+** | Library, export, tracker, and the hook that keeps writes out of the plugin folder | Ships with most systems; the hook needs `python3` on PATH. |
 | `python-docx`, `openpyxl` | `.docx` export, `.xlsx` copy of the tracker | Optional — `pip install -r scripts/requirements.txt` |
 | `pandoc` + a PDF engine | Best-fidelity `.docx` / `.pdf` | Optional — a system package, not pip. |
 

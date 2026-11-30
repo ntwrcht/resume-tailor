@@ -223,7 +223,8 @@ def report(root: str, today) -> str:
         lines += ["", f"### {title} ({len(group)})"]
         for item in sorted(group, key=lambda i: i["app"].get("Date", "")):
             app = item["app"]
-            extra = ", ".join(x for x in (app.get("Master version"), app.get("Source")) if x)
+            source = SOURCES.get((app.get("Source") or "").strip().casefold(), app.get("Source"))
+            extra = ", ".join(x for x in (app.get("Master version"), source) if x)
             lines.append(f"- {app.get('Date')} {describe(app)}" + (f" ({extra})" if extra else ""))
     return "\n".join(lines)
 

@@ -53,6 +53,7 @@ For paragraph prose (a cover letter, a resume summary section), read `${CLAUDE_P
 
 - Invent personality, detail, or color to make prose "sound human." Genericness is fixed by specificity of *real* facts, not by decoration.
 - Sand a distinctive-but-professional voice down into corporate default.
+- Move a span, count, or date from one claim to another, or turn something the posting asks for into something the user has done.
 
 ## Output contract
 
