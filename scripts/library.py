@@ -50,7 +50,8 @@ def wilson(heard: int, n: int) -> tuple:
 
 
 def pct(x: float) -> str:
-    return f"{round(x * 100)}%"
+    # Half-up, so 12.5% prints as 13% rather than Python's round-half-even 12%.
+    return f"{int(x * 100 + 0.5)}%"
 
 
 def history(log_rows: list) -> dict:
@@ -102,12 +103,12 @@ def rate_rows(items: list, field: str) -> list:
 def version_verdict(rows: list) -> str:
     rows = [r for r in rows if r[0] != NOT_RECORDED]
     if not rows:
-        return ("No counted application records a master version yet, so there is nothing to compare. "
+        return ("Too few applications to tell. No counted application records a master version yet. "
                 f"An application counts once it is {COUNT_AFTER_DAYS} days old or has reached an end state.")
     if len(rows) == 1:
         label, n, k = rows[0]
-        return (f"Only master version {label} has counted applications ({k} of {n} heard back), "
-                "so there is nothing to compare it with.")
+        return (f"Too few applications to tell. {label}: {k} of {n} heard back. "
+                "Only one master version has counted applications, so there is nothing to compare it with.")
     ranges = {label: wilson(k, n) for label, n, k in rows}
     separated = []
     for a, n_a, k_a in rows:
@@ -159,17 +160,25 @@ def report(root: str, today) -> str:
     lines.append(f"Heard back means the application reached Screen or later. An application counts "
                  f"once it is {COUNT_AFTER_DAYS} days old or at an end state; one withdrawn before any "
                  f"reply is left out. Not counted yet: {waiting}.")
+    undated = [i["app"] for i in items if i["age"] is None]
+    if undated:
+        names = "; ".join(f"{describe(a)} ({a.get('Date') or 'blank'})" for a in undated)
+        lines.append(f"Dates not in YYYY-MM-DD form, so these are never counted or followed up: {names}. "
+                     "Fix them in applications.csv.")
     sources = rate_rows(items, "Source")
     if sources:
         lines += ["", "### By source (versions are not compared within a source)", "",
-                  "| Source | Counted | Heard back | Rate |", "|---|---:|---:|---:|"]
-        lines += [f"| {label} | {n} | {k} | {pct(k / n)} |" for label, n, k in sources]
+                  "| Source | Counted | Heard back | Rate | 95% range |", "|---|---:|---:|---:|---|"]
+        for label, n, k in sources:
+            lo, hi = wilson(k, n)
+            lines.append(f"| {label} | {n} | {k} | {pct(k / n)} | {pct(lo)} to {pct(hi)} |")
 
     actions = []
     for item in sorted(items, key=lambda i: -(i["age"] or 0)):
         if item["status"] != "Applied" or item["changed"] or item["age"] is None:
             continue
         app, age = item["app"], item["age"]
+        before = len(actions)
         if age >= GHOSTED_AFTER_DAYS:
             actions.append(f"- Suggest Ghosted: {describe(app)}, applied {app.get('Date')}, {age} days "
                            f"with no reply. Confirm with `/library log {app.get('Company')} Ghosted`.")
@@ -177,16 +186,18 @@ def report(root: str, today) -> str:
             actions.append(f"- Second follow-up due: {describe(app)}, applied {app.get('Date')}, day {age}.")
         elif age >= FOLLOW_UP_DAYS[0]:
             actions.append(f"- First follow-up due: {describe(app)}, applied {app.get('Date')}, day {age}.")
-        if app.get("Next action"):
+        if app.get("Next action") and len(actions) > before:
             actions.append(f"  Next action on file: {app['Next action']}")
     lines += ["", "## Act on these", ""] + (actions or ["Nothing due."])
 
     lines += ["", "## Applications by status"]
-    for status in track.STATUSES:
+    others = sorted({i["status"] for i in items} - set(track.STATUSES))
+    for status in track.STATUSES + others:
         group = [i for i in items if i["status"] == status]
         if not group:
             continue
-        lines += ["", f"### {status} ({len(group)})"]
+        title = status if status in track.STATUSES else f"Other: {status}"
+        lines += ["", f"### {title} ({len(group)})"]
         for item in sorted(group, key=lambda i: i["app"].get("Date", "")):
             app = item["app"]
             extra = ", ".join(x for x in (app.get("Master version"), app.get("Source")) if x)
@@ -197,7 +208,8 @@ def report(root: str, today) -> str:
 def find_master(root: str, explicit):
     if explicit:
         return explicit
-    found = sorted(glob.glob(os.path.join(root, "Resume", "Master", "*_Master_Resume.md")))
+    master_dir = glob.escape(os.path.join(root, "Resume", "Master"))
+    found = sorted(glob.glob(os.path.join(master_dir, "*_Master_Resume.md")))
     if len(found) == 1:
         return found[0]
     if not found:
@@ -209,7 +221,7 @@ def snapshot(root: str, master: str, today) -> str:
     with open(master, "rb") as fh:
         version = hashlib.sha256(fh.read()).hexdigest()[:7]
     versions_dir = os.path.join(root, "Resume", "Master", "versions")
-    existing = glob.glob(os.path.join(versions_dir, f"*_{version}.md"))
+    existing = glob.glob(os.path.join(glob.escape(versions_dir), f"*_{version}.md"))
     if existing:
         return f"master version {version} (already saved as {existing[0]})"
     os.makedirs(versions_dir, exist_ok=True)

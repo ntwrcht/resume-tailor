@@ -1,7 +1,7 @@
 ---
 description: Show your applications by status, follow-ups that are due, and response rates by master resume version, or log a status change. Says "too few applications to tell" when the numbers cannot separate versions.
 argument-hint: "[log <company> <status> [note]]"
-allowed-tools: Read, Bash(python3:*)
+allowed-tools: Read
 ---
 
 You keep the user's record of their applications and report on it honestly.
@@ -15,8 +15,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for the tracker, the
 
 ## `log <company> <status> [note]`
 1. Map the user's words to one status: Applied, Screen, Onsite, Offer, Rejected, On hold, Withdrawn, Ghosted. A phone screen is Screen. Ghosted is recorded only when the user says so.
-2. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company "<company>" --status <status>`. Add `--date YYYY-MM-DD` when the user gives a date, `--log-note "<note>"` for a note, and `--source "<source>"` when the user says how they found the role.
-3. If it exits 2 because the company has several applications, show the roles it lists, ask which one, and rerun with `--role`. If there is no application for that company yet, ask for the role and category, then add it.
+2. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company "<company>" --status "<status>"`. Add `--date YYYY-MM-DD` when the user gives a date, `--log-note "<note>"` for a note, and `--source "<source>"` when the user says how they found the role.
+3. If it exits 2, read its message. Several applications or an unknown role: show the roles it lists, ask which one, and rerun with `--role`. No application for that company yet: ask for the role and category, then add it. A date that is not YYYY-MM-DD: ask for the date again.
 4. Confirm in one line: company, role, new status, date.
 
 ## Rules

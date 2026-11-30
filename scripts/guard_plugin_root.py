@@ -20,17 +20,36 @@ def target_path(payload: dict):
     return os.path.realpath(os.path.join(base, os.path.expanduser(path)))
 
 
+def inside(path: str, root: str) -> bool:
+    """True when path is root or below it.
+
+    Compares real files rather than spellings, so a different letter case on a
+    case-insensitive disk still counts as inside.
+    """
+    if os.path.commonpath([root, path]) == root:
+        return True
+    current = path
+    while True:
+        if os.path.exists(current) and os.path.samefile(current, root):
+            return True
+        parent = os.path.dirname(current)
+        if parent == current:
+            return False
+        current = parent
+
+
 def main() -> int:
-    root = os.environ.get("CLAUDE_PLUGIN_ROOT")
+    # The plugin root is this script's parent folder when Claude Code does not pass it.
+    root = os.environ.get("CLAUDE_PLUGIN_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     try:
         payload = json.load(sys.stdin)
     except ValueError:
         return 0
     path = target_path(payload)
-    if not root or not path:
+    if not path:
         return 0
     root = os.path.realpath(root)
-    if os.path.commonpath([root, path]) != root:
+    if not inside(path, root):
         return 0
     reason = (f"resume-tailor: {path} is inside the plugin folder ({root}). "
               "Save resumes, cover letters, and tracker files in the Resume/ library "

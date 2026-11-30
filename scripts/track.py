@@ -26,7 +26,7 @@ import argparse
 import csv
 import os
 import sys
-from datetime import date
+from datetime import date, datetime
 
 COLUMNS = [
     "Date", "Company", "Role", "Category", "Master version", "Source", "Resume file",
@@ -34,6 +34,9 @@ COLUMNS = [
 ]
 LOG_COLUMNS = ["Date", "Company", "Role", "Status", "Note"]
 STATUSES = ["Applied", "Screen", "Onsite", "Offer", "Rejected", "On hold", "Withdrawn", "Ghosted"]
+END_STATES = {"Offer", "Rejected", "Withdrawn", "Ghosted"}
+# Values a spreadsheet would read as a formula; the export stores them as text.
+FORMULA_STARTS = ("=", "+", "-", "@")
 
 APPS_FILE = "applications.csv"
 LOG_FILE = "status-log.csv"
@@ -67,7 +70,19 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--log-note", dest="log_note", default=None, help="Note for the status-log row")
     parser.add_argument("--date", default=None,
                         help="YYYY-MM-DD; dates a new application and its status-log row (default: today)")
+    parser.add_argument("--fill-blank", dest="fill_blank", action="store_true",
+                        help="On an existing application, only fill empty fields and leave its status alone")
     return parser.parse_args(argv)
+
+
+def check_date(value):
+    """Accept only YYYY-MM-DD, so every stored date can be aged by the report."""
+    if value is None:
+        return None
+    try:
+        return datetime.strptime(value.strip(), "%Y-%m-%d").strftime("%Y-%m-%d")
+    except ValueError:
+        raise TrackerError(f"--date must be YYYY-MM-DD, got {value!r}")
 
 
 def normalize_status(value):
@@ -88,7 +103,8 @@ def read_csv(path: str) -> list:
     """Rows of a CSV file as dicts; an absent file has no rows."""
     if not os.path.exists(path):
         return []
-    with open(path, newline="", encoding="utf-8") as fh:
+    # utf-8-sig drops the byte-order mark Excel adds when it saves "CSV UTF-8".
+    with open(path, newline="", encoding="utf-8-sig") as fh:
         return [dict(row) for row in csv.DictReader(fh)]
 
 
@@ -128,22 +144,32 @@ def read_legacy_rows(path: str) -> list:
         from openpyxl import load_workbook
     except ImportError:
         return None
-    sheet = load_workbook(path, read_only=True).worksheets[0]
-    rows = list(sheet.iter_rows(values_only=True))
+    wb = load_workbook(path, read_only=True)
+    try:
+        rows = list(wb.worksheets[0].iter_rows(values_only=True))
+    finally:
+        wb.close()
     if not rows:
         return []
     header = [cell_text(h) for h in rows[0]]
     return [dict(zip(header, (cell_text(v) for v in row))) for row in rows[1:] if any(row)]
 
 
-def is_legacy_xlsx(path: str) -> bool:
-    """True for a 0.2 tracker; the 0.3 export has a Master version column."""
+def is_legacy_xlsx(path: str, ledger_exists: bool) -> bool:
+    """True for a 0.2 tracker; the 0.3 export has a Master version column.
+
+    Without openpyxl the header cannot be read. A workbook beside an existing CSV
+    ledger is then taken to be the 0.3 export, so no import warning repeats.
+    """
     try:
         from openpyxl import load_workbook
     except ImportError:
-        return True
-    sheet = load_workbook(path, read_only=True).worksheets[0]
-    first = next(sheet.iter_rows(max_row=1, values_only=True), ())
+        return not ledger_exists
+    wb = load_workbook(path, read_only=True)
+    try:
+        first = next(wb.worksheets[0].iter_rows(max_row=1, values_only=True), ())
+    finally:
+        wb.close()
     return "Master version" not in [cell_text(h) for h in first]
 
 
@@ -156,7 +182,8 @@ def import_legacy(app_dir: str, apps: list, log_rows: list) -> list:
     messages = []
     candidates = [os.path.join(app_dir, LEGACY_CSV)]
     xlsx = os.path.join(app_dir, XLSX_FILE)
-    if os.path.exists(xlsx) and is_legacy_xlsx(xlsx):
+    ledger_exists = os.path.exists(os.path.join(app_dir, APPS_FILE))
+    if os.path.exists(xlsx) and is_legacy_xlsx(xlsx, ledger_exists):
         candidates.append(xlsx)
     for path in candidates:
         if not os.path.exists(path):
@@ -184,23 +211,48 @@ def import_legacy(app_dir: str, apps: list, log_rows: list) -> list:
             imported += 1
         ext = os.path.splitext(path)[1]
         backup = os.path.join(app_dir, f"ApplicationTracker.v0.2-backup{ext}")
+        n = 2
+        while os.path.exists(backup):
+            backup = os.path.join(app_dir, f"ApplicationTracker.v0.2-backup-{n}{ext}")
+            n += 1
         os.replace(path, backup)
         messages.append(f"imported {imported} application(s) from {path}; original kept as {backup}")
     return messages
 
 
+def company_matches(apps: list, company: str) -> list:
+    return [i for i, a in enumerate(apps) if key(a.get("Company"), "")[0] == key(company, "")[0]]
+
+
 def find_application(apps: list, company: str, role) -> int:
-    """Index of the matching application, -1 when none matches."""
+    """Index of the matching application, -1 when none matches.
+
+    Without a role, an open application wins over closed ones at the same company.
+    """
     if role is not None:
         target = key(company, role)
         return next((i for i, a in enumerate(apps) if key(a.get("Company"), a.get("Role")) == target), -1)
-    matches = [i for i, a in enumerate(apps) if key(a.get("Company"), "")[0] == key(company, "")[0]]
+    matches = company_matches(apps, company)
+    open_ones = [i for i in matches if apps[i].get("Status") not in END_STATES]
+    if len(matches) > 1 and len(open_ones) == 1:
+        return open_ones[0]
     if len(matches) > 1:
         roles = "; ".join(apps[i].get("Role") or "(no role)" for i in matches)
         raise TrackerError(f"{company} has {len(matches)} applications ({roles}); pass --role to pick one")
     if not matches:
         raise TrackerError(f"no application for {company} yet; pass --role (and --category) to add it")
     return matches[0]
+
+
+def write_rows(sheet, columns: list, rows: list) -> None:
+    """Header plus rows; text that starts like a formula stays text."""
+    sheet.append(columns)
+    for r, row in enumerate(rows, start=2):
+        for c, column in enumerate(columns, start=1):
+            value = row.get(column, "") or ""
+            cell = sheet.cell(row=r, column=c, value=value)
+            if isinstance(value, str) and value.startswith(FORMULA_STARTS):
+                cell.data_type = "s"
 
 
 def export_xlsx(app_dir: str, apps: list, log_rows: list):
@@ -212,13 +264,8 @@ def export_xlsx(app_dir: str, apps: list, log_rows: list):
     wb = Workbook()
     sheet = wb.active
     sheet.title = "Applications"
-    sheet.append(COLUMNS)
-    for app in apps:
-        sheet.append([app.get(c, "") for c in COLUMNS])
-    log_sheet = wb.create_sheet("Status log")
-    log_sheet.append(LOG_COLUMNS)
-    for entry in log_rows:
-        log_sheet.append([entry.get(c, "") for c in LOG_COLUMNS])
+    write_rows(sheet, COLUMNS, apps)
+    write_rows(wb.create_sheet("Status log"), LOG_COLUMNS, log_rows)
     wb.create_sheet("About").append([EXPORT_NOTE])
     path = os.path.join(app_dir, XLSX_FILE)
     wb.save(path)
@@ -228,13 +275,19 @@ def export_xlsx(app_dir: str, apps: list, log_rows: list):
 def apply_change(args: argparse.Namespace, apps: list) -> tuple:
     """Update or add the application; return (action, log entry or None)."""
     status = normalize_status(args.status)
-    when = args.date or date.today().strftime("%Y-%m-%d")
+    when = check_date(args.date) or date.today().strftime("%Y-%m-%d")
     fields = {
         "Category": args.category, "Master version": args.master_version, "Source": args.source,
         "Resume file": args.resume, "Cover letter file": args.cover, "JD link": args.jd,
         "JD copy": args.jd_copy, "Next action": args.next_action, "Notes": args.notes,
     }
     index = find_application(apps, args.company, args.role)
+    describes_new = any(v is not None for k, v in fields.items() if k not in ("Next action", "Notes"))
+    if index == -1 and not describes_new and company_matches(apps, args.company):
+        # A status change for a role the tracker lacks is most likely a misspelled role.
+        roles = "; ".join(apps[i].get("Role") or "(no role)" for i in company_matches(apps, args.company))
+        raise TrackerError(f"{args.company} has no application for role {args.role!r} (it has: {roles}); "
+                           "pass one of those roles, or --category to add a new application")
 
     if index == -1:
         app = {c: "" for c in COLUMNS}
@@ -246,6 +299,9 @@ def apply_change(args: argparse.Namespace, apps: list) -> tuple:
                          "Status": app["Status"], "Note": args.log_note or ""}
 
     app = apps[index]
+    if args.fill_blank:
+        app.update({k: v for k, v in fields.items() if v is not None and not app.get(k)})
+        return "updated", None
     app.update({k: v for k, v in fields.items() if v is not None})
     if status is None or status == app.get("Status"):
         return "updated", None

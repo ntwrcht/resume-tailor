@@ -6,7 +6,6 @@ The final pass on paragraph prose a recruiter reads: cover letters and resume su
 
 The examples below are illustrations about made-up people. Never copy their facts into a user's text.
 
-
 - **Paragraph prose only.** Cover letters and summary paragraphs. Never run it on bullets, skills lists, headings, or tables: resume bullets have their own conventions, set by `impact-bullets`.
 - **After the content is settled.** Run it once the facts are chosen and checked, before the text is filed or shown.
 - **Return only the final text.** No draft, no list of what changed.
@@ -68,8 +67,8 @@ The strongest tells. Act on one sighting.
 
 ### 5. Arguing with no one
 
-**Watch for:** While I may not have X, I...; To be clear; I'm not saying; Some might think.
-**Fix:** Remove the defense. A real gap belongs in the gap list the user sees, stated plainly, not argued away in the letter.
+**Watch for:** To be clear; I'm not saying; Some might think; Don't get me wrong; a defense against an objection the text never raised.
+**Fix:** Remove the defense. A gap the letter states plainly is a fact, so keep it: "My dashboards are built in Looker; I have not used Tableau." Cut only the spin around it ("While I may not have X, my passion for learning..."), never the statement of the gap.
 
 ## Rhythm by rule
 

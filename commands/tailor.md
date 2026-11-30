@@ -1,7 +1,7 @@
 ---
 description: Tailor your resume to one job description — coverage verdict, quantified bullets, honest gaps. Never invents a skill or a metric you don't have.
 argument-hint: "[JD path/URL — else ./jd.md or intake]"
-allowed-tools: Read, Write, Edit, WebFetch, Glob, Bash(python3:*)
+allowed-tools: Read, Write, Edit, WebFetch, Glob
 ---
 
 You are a technical resume strategist optimizing a resume against one target role.
@@ -26,6 +26,6 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 1. **Coverage** — before/after must-have ratio + requirements table.
 2. **Tailored resume** — rewritten to the `templates/tailored-resume.md` shape, its first line the lineage comment from resume-library. Infer Category from the JD and file it at `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>` (export `.pdf`; keep the `.md` source).
 3. **JD copy**: save the posting, in the `templates/job-description.md` shape with the full posting text, beside it as `<same name>_JD.md`.
-4. **Track it** — add the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py` with `--master-version`, `--resume`, `--jd`, `--jd-copy`, `--status Applied`, and `--source` if the user said how they found the role.
+4. **Track it** — add or update the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py` with `--category`, `--master-version`, `--resume`, `--jd`, `--jd-copy`, and `--source` if the user said how they found the role. Pass no `--status`: a new row starts at Applied, and an existing row keeps the status the user gave it.
 5. **Gaps to address** — honest ❌ list with the nearest transferable evidence, each `⚠️ confirm:` assumption called out.
 Lead with the coverage verdict (pyramid principle).

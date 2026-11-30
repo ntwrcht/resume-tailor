@@ -38,7 +38,7 @@ What it gives back is a coverage verdict, a tailored resume, and an honest list 
 
 Then it keeps the record. `/library` shows your applications by status, the follow-ups that are due, and how often each version of your master resume heard back. With the handful of applications one person sends, the usual answer is "too few applications to tell", and it says so.
 
-> Your files stay in your `Resume/` folder. Text you process goes to your model provider under your account's terms. The plugin ships blank templates, and a hook stops it from writing anything inside its own folder.
+> Your files stay in your `Resume/` folder. Text you process goes to your model provider under your account's terms. The plugin ships blank templates, and a hook refuses any file write or edit (Write, Edit, MultiEdit, NotebookEdit) inside its own folder.
 
 ---
 
@@ -63,7 +63,7 @@ This applies to the project too. resume-tailor makes no claim about your intervi
 
 ## Worked example
 
-Don't take the above on faith — [read the whole run](./examples/): the posting, the resume, and the unedited output, including the master version, the saved posting, and the tracker rows it wrote.
+Don't take the above on faith — [read the whole run](./examples/): the posting, the resume, and the unedited output, including the tailored resume and the tracker rows it wrote.
 
 The fixture is **engineered to fail**. The posting demands production Go, Kubernetes, and CI/CD ownership. The (fictional) candidate has Python, AWS ECS, and a Jenkins pipeline someone else owns.
 
@@ -71,7 +71,7 @@ It lands at **6/9 must-haves (67%)**, and then says this:
 
 > I tailored the resume, but on must-haves this is a weak application. After tailoring it covers 6 of 9 must-haves (67%), up from 5 of 9 (56%), which is still under the ~70% bar. The three it misses are Go, Kubernetes and owning CI/CD pipelines. None of them appear in the master resume, so I didn't add them.
 
-That's the demo. Not the 6 it fixed — the 3 it refused to, and the fact that it told the candidate the odds instead of selling them a 100% match.
+That's the demo: the 3 it refused to fix, and the fact that it told the candidate the odds instead of selling them a 100% match.
 
 What tailoring *does* fix is different: evidence already in the master resume but buried, like the AWS work in the last line of an older role and the monolith migration, moves up to where a hiring manager finds it in six seconds. **Surfacing true evidence is tailoring. Inventing false evidence is fabrication.** The plugin does the first and structurally refuses the second.
 
@@ -213,7 +213,7 @@ Those checks only cover the Python and the plugin's structure. The Markdown is c
 
 **Two things that will get a PR declined:**
 
-1. **Scope creep.** In: it takes a posting and produces something you submit, or it keeps your own record of those submissions (master versions, which version each tailored file came from, how each application went). Everything else is out. The plugin was cut from 11 commands to 5 on purpose; interview prep, LinkedIn, promo packets, networking, job-board scanning, and auto-apply are staying out. See the Scope section in [`CLAUDE.md`](./CLAUDE.md).
+1. **Scope creep.** The rule: a capability belongs here if it takes a job description and produces something you submit, or if it keeps your own record of those submissions: master versions, which version each tailored file came from, and how each application went. Everything else is out. The plugin was cut from 11 commands to 5 on purpose; interview prep, LinkedIn, promo packets, networking, career narrative, job-board scanning, and auto-apply are staying out. See the Scope section in [`CLAUDE.md`](./CLAUDE.md).
 2. **Weakening the honesty rule.** Changes that make output *look* better by inventing evidence delete the reason this exists.
 
 New contributors: look for [`good first issue`](https://github.com/ntwrcht/resume-tailor/labels/good%20first%20issue).

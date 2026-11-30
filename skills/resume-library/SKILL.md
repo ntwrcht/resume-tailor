@@ -87,13 +87,13 @@ The tracker is plain CSV, the same whatever is installed. `ApplicationTracker.xl
 
 Status ∈ {Applied, Screen, Onsite, Offer, Rejected, On hold, Withdrawn, Ghosted}. Rejected, Withdrawn, Ghosted, and Offer are end states; Withdrawn and Ghosted stay separate from Rejected because they count differently in response rates. A status never changes on its own: only the user confirms one.
 
-Write every change through `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py`. A row is matched by company and role, ignoring case, and only the fields passed change. Without `--role`, the company must match one application; when it matches several, the script lists them and the command asks the user which. A 0.2 tracker (`ApplicationTracker.xlsx` or `.csv` with the old columns) is imported on first run and kept as `ApplicationTracker.v0.2-backup.<ext>`.
+Write every change through `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py`. A row is matched by company and role, ignoring case, and only the fields passed change. A new row starts at Applied unless `--status` says otherwise; commands that file documents pass no `--status`, so they never change an existing row's status. `--fill-blank` fills only empty fields of an existing row (the cover letter uses it so the row keeps the master version of the resume already sent). Without `--role`, the company must match one open application; when it matches several, the script lists them and the command asks the user which. A status change for a role the company does not have exits with the list of its roles. Dates are YYYY-MM-DD; anything else is refused. A 0.2 tracker (`ApplicationTracker.xlsx` or `.csv` with the old columns) is imported on first run and kept as `ApplicationTracker.v0.2-backup.<ext>`.
 
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company Acme --role "Senior PM" --category ProductManagement \
     --master-version 3f9a2c1 --resume Nguyen_PM_Acme_Jan2024.pdf --jd https://... \
-    --jd-copy Nguyen_PM_Acme_Jan2024_JD.md --status Applied [--source Referral]
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company Acme --status Screen [--role "Senior PM"] [--date YYYY-MM-DD] [--log-note "recruiter call"]
+    --jd-copy Nguyen_PM_Acme_Jan2024_JD.md [--source Referral]
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company Acme --status "On hold" [--role "Senior PM"] [--date YYYY-MM-DD] [--log-note "recruiter call"]
 ```
 
 ## Reporting
@@ -102,6 +102,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company Acme --status Screen [-
 
 - **Heard back** means the application reached Screen or later, at any point in its log. An automated rejection is not a reply.
 - An application **counts** toward rates once it is 30 days old or has reached an end state. One withdrawn before any reply is left out.
-- Per master version: counted applications, heard back, rate, and a Wilson 95% range. The verdict is **"too few applications to tell"**, with the counts, unless two versions' ranges do not overlap. Interview rates near 2% to 4% mean most individual searches get this verdict, so say it plainly.
-- A breakdown by source is shown, and versions are not compared within a source.
+- Per master version: counted applications, heard back, rate, and a Wilson 95% range. The verdict is **"too few applications to tell"**, with the counts, unless two versions' ranges do not overlap. That includes the common early case of zero or one master version with counted applications. Interview rates near 2% to 4% mean most individual searches get this verdict, so say it plainly.
+- A breakdown by source is shown with the same ranges, and versions are not compared within a source.
+- Dates that are not YYYY-MM-DD are listed, because those applications can never be counted or followed up.
 - A follow-up is due 7 and 14 days after applying when the status has not changed. After 30 days with no reply the report suggests Ghosted; the user confirms with `/library log`.
