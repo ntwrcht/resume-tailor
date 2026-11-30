@@ -67,9 +67,9 @@ Don't take the above on faith — [read the whole run](./examples/): the posting
 
 The fixture is **engineered to fail**. The posting demands production Go, Kubernetes, and CI/CD ownership. The (fictional) candidate has Python, AWS ECS, and a Jenkins pipeline someone else owns.
 
-It lands at **6/9 must-haves (67%)**, and then says this:
+It lands at **6/9 must-haves (67%)**, up from 5/9, and then says this:
 
-> Before tailoring, the resume covered 5 of 9 must-haves (56%). After tailoring it covers 6 of 9 (67%), which is still under the ~70% line. Your true evidence can't go higher than 6/9. The three missing must-haves are **Go**, **Kubernetes** and **owning CI/CD pipelines**.
+> That's below the ~70% line, so this is a weak application. Three must-haves can't be covered by rewording: **Go**, **Kubernetes**, and **owning CI/CD**. Go matters most, because the posting says the services are "Go end to end."
 
 That's the demo: the 3 it refused to fix, and the fact that it told the candidate the odds instead of selling them a 100% match.
 

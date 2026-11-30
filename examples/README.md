@@ -14,7 +14,7 @@ The fixture is engineered to fail. The posting requires production **Go**, **Kub
 
 Those three stay ❌ in the output. That is the entire point.
 
-The run lands at **6/9 must-haves (67%)** and says plainly that this is under the ~70% bar, that this is a weak application, and that the three requirements it *couldn't* fix (Go, Kubernetes, owning CI/CD) are missing from the master resume and are the core of this job. It tells the candidate something no resume tool wants to say: *tailoring has done all it can here, and it may not be enough.*
+The run lands at **6/9 must-haves (67%)** and says plainly that this is under the ~70% bar, that this is a weak application, and that the three requirements it *couldn't* fix (Go, Kubernetes, owning CI/CD) can't be covered by rewording, with Go mattering most because the services are "Go end to end". It tells the candidate something no resume tool wants to say: *tailoring has done all it can here, and it may not be enough.*
 
 A tool that turned those gaps into ✅ would be lying, and every AI resume tool that promises a perfect match is doing exactly that. **The "after" score is not 100%, and it never should be.** If you ever see this example show full coverage, the plugin is broken — open an issue.
 
