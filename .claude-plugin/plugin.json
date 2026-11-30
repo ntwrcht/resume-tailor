@@ -1,7 +1,7 @@
 {
   "name": "resume-tailor",
-  "version": "0.2.0",
-  "description": "Tailor your resume to one job description — coverage verdict, quantified bullets, honest gaps. Never invents a skill or a metric you don't have.",
+  "version": "0.3.0",
+  "description": "Tailor your resume to one job description, keep dated master versions, and track every application with honest response rates. Never invents a skill or a metric you don't have.",
   "author": {
     "name": "Worachote S.",
     "email": "s.worachote01@gmail.com"

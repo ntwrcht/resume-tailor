@@ -14,10 +14,10 @@ A [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) plugin. Po
 <br>
 
 [![Claude Code Plugin](https://img.shields.io/badge/Claude_Code-plugin-6C3EF4?logo=anthropic&logoColor=white)](https://docs.claude.com/en/docs/claude-code/plugins)
-[![Version](https://img.shields.io/badge/version-0.2.0-blue)](./.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue)](./.claude-plugin/plugin.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
-**[What it does](#what-it-does) · [The honesty rule](#the-honesty-rule) · [Worked example](#worked-example) · [Install](#install) · [Commands](#the-five-commands) · [Library](#your-library)**
+**[What it does](#what-it-does) · [The honesty rule](#the-honesty-rule) · [Worked example](#worked-example) · [Install](#install) · [Commands](#the-commands) · [Library](#your-library)**
 
 </div>
 
@@ -32,11 +32,13 @@ You have one master resume. Every posting wants something slightly different fro
 1. **Reads the posting** — turns it into weighted requirements, separating the must-haves from the wish list.
 2. **Scores your coverage** — maps each requirement to real evidence in your resume: ✅ covered, ⚠️ weak, ❌ missing.
 3. **Rewrites what's actually there** — surfaces evidence you already have but buried, quantified, in your own voice, using the posting's exact vocabulary.
-4. **Files and tracks it** — into a dated `Resume/` library, with a row in your application tracker.
+4. **Files and tracks it** — into a dated `Resume/` library, with a row in your application tracker that records which version of your master resume it came from and a saved copy of the posting.
 
 What it gives back is a coverage verdict, a tailored resume, and an honest list of what you're missing.
 
-> Your data never lives inside the plugin. It ships blank templates and writes into a `Resume/` folder in **your** workspace.
+Then it keeps the record. `/library` shows your applications by status, the follow-ups that are due, and how often each version of your master resume heard back. With the handful of applications one person sends, the usual answer is "too few applications to tell", and it says so.
+
+> Your files stay in your `Resume/` folder. Text you process goes to your model provider under your account's terms. The plugin ships blank templates, and a hook stops it from writing anything inside its own folder.
 
 ---
 
@@ -50,7 +52,8 @@ Every AI resume tool promises to get you noticed. The way most of them do it is 
 
 - **It will not invent a skill or a number.** If a requirement isn't in your evidence, it stays ❌. The gap is reported, with the nearest transferable thing you *do* have.
 - **Assumed numbers get flagged, not guessed.** Anything it infers is marked `⚠️ confirm:` for you to verify or kill.
-- **It strips the tells.** A buzzword kill list and a read-aloud test, so the output reads like a person wrote it.
+- **It strips the tells.** A buzzword kill list and a read-aloud test, so the output reads like a person wrote it. Cover letters and summaries also get a prose pass that removes generic phrasing (stock words, staged contrasts, dashes) and adds no facts. It is style hygiene; it makes no promise about AI detectors.
+- **It won't read meaning into your own numbers.** Response rates per resume version come with counts and a 95% range, and the verdict is "too few applications to tell" until the ranges stop overlapping.
 
 The distinction it holds onto: **voice shapes *how* a true thing is said — never *what* is claimed.**
 
@@ -60,19 +63,17 @@ This applies to the project too. resume-tailor makes no claim about your intervi
 
 ## Worked example
 
-Don't take the above on faith — [read the whole run](./examples/): the posting, the resume, and the unedited output.
+Don't take the above on faith — [read the whole run](./examples/): the posting, the resume, and the unedited output, including the master version, the saved posting, and the tracker rows it wrote.
 
 The fixture is **engineered to fail**. The posting demands production Go, Kubernetes, and CI/CD ownership. The (fictional) candidate has Python, AWS ECS, and a Jenkins pipeline someone else owns.
 
-It scores the résumé **2/9 → 6/9 must-haves**, and then says this:
+It lands at **6/9 must-haves (67%)**, and then says this:
 
-> **6/9 must-haves — 67%. Below the ~70% bar. This is a weak application on paper, and you should know that before you spend an evening on it.**
->
-> Tailoring moved you 2/9 → 6/9 by surfacing evidence that was already in your master resume and buried. It could not move the other three, because you don't have them: **Go**, **Kubernetes**, and **owning a CI/CD pipeline** are the spine of this role, and no rewrite creates them.
+> I tailored the resume, but on must-haves this is a weak application. After tailoring it covers 6 of 9 must-haves (67%), up from 5 of 9 (56%), which is still under the ~70% bar. The three it misses are Go, Kubernetes and owning CI/CD pipelines. None of them appear in the master resume, so I didn't add them.
 
 That's the demo. Not the 6 it fixed — the 3 it refused to, and the fact that it told the candidate the odds instead of selling them a 100% match.
 
-What tailoring *does* fix is different: the distributed-systems work, on-call leadership, and mentoring were all in the master resume already — buried in 3am debugging notes instead of anywhere a hiring manager finds them in six seconds. **Surfacing true evidence is tailoring. Inventing false evidence is fabrication.** The plugin does the first and structurally refuses the second.
+What tailoring *does* fix is different: evidence already in the master resume but buried, like the AWS work in the last line of an older role and the monolith migration, moves up to where a hiring manager finds it in six seconds. **Surfacing true evidence is tailoring. Inventing false evidence is fabrication.** The plugin does the first and structurally refuses the second.
 
 The output is committed verbatim, never hand-edited. If your run invents Kubernetes experience for a candidate who has none, that's a bug — [open an issue](https://github.com/ntwrcht/resume-tailor/issues).
 
@@ -80,7 +81,13 @@ The output is committed verbatim, never hand-edited. If your run invents Kuberne
 
 ## Install
 
-Inside a Claude Code session:
+Inside a Claude Code session (2.1.275 or later):
+
+```text
+/plugin install resume-tailor --marketplace ntwrcht/resume-tailor
+```
+
+On older versions, add the marketplace first:
 
 ```text
 /plugin marketplace add ntwrcht/resume-tailor
@@ -114,9 +121,9 @@ Intake also asks for a one-line **voice sample** so the output sounds like you. 
 
 ---
 
-## The five commands
+## The commands
 
-Everything here is per-posting and produces something you submit. That's the whole scope — deliberately.
+Everything here either works on one posting and produces something you submit, or keeps your own record of what you sent and how it went. That's the whole scope, deliberately.
 
 | Command | What it does | Files output |
 |---|---|:---:|
@@ -124,7 +131,8 @@ Everything here is per-posting and produces something you submit. That's the who
 | `/cover-letter-writer` | Draft a specific, evidence-backed cover letter | ✅ |
 | `/resume-section-builder` | Build one paste-ready section (summary / experience / skills / projects) | on ask |
 | `/resume-bullet-writer` | Turn raw notes into quantified bullets | — |
-| `/job-description-analyzer` | Decode a posting into weighted requirements + a coverage score — *should I even apply?* | — |
+| `/job-description-analyzer` | Decode a posting into weighted requirements + a coverage score — *should I even apply?* Knockout requirements (work authorization, licenses, clearance) are listed separately, as questions to answer truthfully | — |
+| `/library` | Applications by status, follow-ups due, response rates by master version. `/library log <company> <status>` records a change with its date | tracker |
 
 `/tailor` takes a URL or a local file, or nothing at all (falling back to `./jd.md`, then intake):
 
@@ -142,15 +150,22 @@ Scaffolded and maintained in your workspace:
 ```text
 Resume/
 ├── Master/            Rivera_Master_Resume.docx          (+ .md source)
+│   └── versions/      Rivera_Master_2026-02-03_3f9a2c1.md
 ├── Tailored/
-│   ├── Engineering/         Rivera_SWE_Acme_Feb2026.pdf
+│   ├── Engineering/         Rivera_SWE_Acme_Feb2026.pdf   (+ .md, + _JD.md copy of the posting)
 │   ├── ProductManagement/   Rivera_PM_Google_Jan2026.pdf
 │   └── General/             Rivera_General_Resume.pdf
 ├── CoverLetters/      Acme_SWE_CoverLetter.docx
-└── Applications/      ApplicationTracker.xlsx
+└── Applications/      applications.csv, status-log.csv   (+ ApplicationTracker.xlsx export)
 ```
 
-Tracker updates **merge** — changing a row's status keeps the resume file and JD link you saved earlier. Categories and role tags extend cleanly: add a folder plus a tag, nothing else.
+**Master versions.** Each distinct version of your master resume gets a dated copy in `versions/`, named by a 7-character id taken from its content. Edits you make by hand are picked up the next time a command files a document.
+
+**Lineage.** Each tailored resume records the master version it came from, and the posting is saved beside it, because postings disappear once they close.
+
+**The tracker is plain CSV.** `applications.csv` holds one row per application. `status-log.csv` gains a dated row for every status change and is never overwritten, so Withdrawn, Ghosted, and Rejected stay distinct and every date is kept. With `openpyxl` installed you also get `ApplicationTracker.xlsx`, rebuilt from the CSVs on every update, so edits made in the spreadsheet are lost; record changes with `/library log`. Updates **merge**: changing a status keeps the resume file and posting you saved earlier. A tracker from 0.2 is imported on first run, and the original is kept as a backup.
+
+Categories and role tags extend cleanly: add a folder plus a tag, nothing else. `Resume/` also works inside a git repo if you want full history.
 
 ---
 
@@ -160,10 +175,10 @@ Tracker updates **merge** — changing a row's status keeps the resume file and 
 |---|---|---|
 | **[Claude Code](https://docs.claude.com/en/docs/claude-code/overview)** | Everything | The plugin runs inside it. |
 | **Python 3.8+** | Library, export, tracker | Ships with most systems. |
-| `python-docx`, `openpyxl` | `.docx` export, `.xlsx` tracker | Optional — `pip install -r scripts/requirements.txt` |
+| `python-docx`, `openpyxl` | `.docx` export, `.xlsx` copy of the tracker | Optional — `pip install -r scripts/requirements.txt` |
 | `pandoc` + a PDF engine | Best-fidelity `.docx` / `.pdf` | Optional — a system package, not pip. |
 
-Every optional dependency degrades gracefully: without them you keep Markdown sources and a `.csv` tracker, and the plugin tells you how to enable the rest. Nothing breaks silently.
+Every optional dependency degrades gracefully: without them you keep Markdown sources and the CSV tracker, and the plugin tells you how to enable the rest. Nothing breaks silently.
 
 <details>
 <summary><b>Running the helper scripts directly</b></summary>
@@ -172,7 +187,10 @@ Every optional dependency degrades gracefully: without them you keep Markdown so
 python3 scripts/init_library.py                 # scaffold Resume/ in the current directory
 python3 scripts/export.py Resume/Master/Rivera_Master_Resume.md --to docx
 python3 scripts/track.py --company Acme --role "Senior Backend Engineer" \
-        --category Engineering --status Applied
+        --category Engineering --master-version 3f9a2c1 --status Applied
+python3 scripts/track.py --company Acme --status Screen --date 2026-03-02
+python3 scripts/library.py report               # the /library report
+python3 scripts/library.py snapshot             # save a dated master version
 ```
 
 </details>
@@ -188,13 +206,14 @@ The architecture keeps changes small — adding a capability is usually one new 
 ```bash
 python3 -m py_compile scripts/*.py                    # scripts must compile
 python3 scripts/init_library.py --root /tmp/rt-check  # smoke-test the scaffold
+claude plugin validate .                              # manifest, commands, skills, hook
 ```
 
-Note those checks only cover the Python. Most of this plugin is Markdown, and the worked example in `examples/` is the real end-to-end test.
+Those checks only cover the Python and the plugin's structure. The Markdown is checked by the eval cases in `evals/` (`claude plugin eval . --trust-plugin --no-publish --threshold 0.8 --allow-tools Write Edit Bash`, which bills your account) and by the worked example in `examples/`.
 
 **Two things that will get a PR declined:**
 
-1. **Scope creep.** Per-posting + produces something you submit = in. Everything else = out. The plugin was cut from 11 commands to 5 on purpose; interview prep, LinkedIn, promo packets, and networking all live in git history and are staying there. See the Scope section in [`CLAUDE.md`](./CLAUDE.md).
+1. **Scope creep.** In: it takes a posting and produces something you submit, or it keeps your own record of those submissions (master versions, which version each tailored file came from, how each application went). Everything else is out. The plugin was cut from 11 commands to 5 on purpose; interview prep, LinkedIn, promo packets, networking, job-board scanning, and auto-apply are staying out. See the Scope section in [`CLAUDE.md`](./CLAUDE.md).
 2. **Weakening the honesty rule.** Changes that make output *look* better by inventing evidence delete the reason this exists.
 
 New contributors: look for [`good first issue`](https://github.com/ntwrcht/resume-tailor/labels/good%20first%20issue).

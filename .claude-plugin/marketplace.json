@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Resume tailoring for Claude Code that refuses to fabricate — tuned for PM and software-engineering careers.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "resume-tailor",
       "source": "./",
-      "description": "5 slash commands for the apply loop: decode a posting, tailor your resume to it, build sections and bullets, and draft the cover letter — filed into a version-managed Resume/ library. Reports honest gaps instead of inventing evidence.",
-      "version": "0.2.0",
+      "description": "6 slash commands for the apply loop: decode a posting, tailor your resume to it, build sections and bullets, draft the cover letter, and keep your library: dated master versions, the posting each tailored file came from, and an application log that says \"too few applications to tell\" when the numbers can't separate versions. Reports honest gaps instead of inventing evidence.",
+      "version": "0.3.0",
       "category": "productivity"
     }
   ]
