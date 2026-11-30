@@ -1,6 +1,7 @@
 ---
 name: impact-bullets
 description: Rules for writing quantified, high-signal resume bullets from raw experience. Use when a command needs to turn work into achievement bullets (resume-bullet-writer, tailor, resume-section-builder).
+user-invocable: false
 ---
 
 # Impact Bullets
@@ -17,7 +18,7 @@ A strong bullet holds three things — **outcome [X], measured by [Y], by doing 
 ## Non-negotiables
 
 1. **Start with a strong past-tense action verb.** Shipped, cut, drove, scaled, led, automated, migrated. Never "responsible for", "helped with", "worked on".
-2. **Quantify or it didn't happen.** %, $, time, count, scale (QPS, users, rows). If no metric exists, estimate a defensible proxy (e.g. "for ~50k MAU") and flag it for the user to confirm.
+2. **Quantify from real numbers.** %, $, time, count, scale (QPS, users, rows), taken from the user's material and Metrics vault. When the material has no number, either use a proxy the user's own material supports (e.g. "for ~50k MAU" when the notes say the app has about 50k monthly users) and flag it, or leave a bare placeholder such as `[N]` or `[X min]` and ask for the figure. A placeholder never carries a sample number: write `[N%]`, not `[99%+]`. A question asking for a figure offers no example figure either, so the user answers from memory, not from yours.
 3. **Show the mechanism.** The "by doing Z" is what proves *you* did it, not your team.
 4. **One achievement per bullet.** Split compound bullets.
 5. **Front-load keywords.** The scannable first 5–7 words carry the signal.
@@ -39,8 +40,9 @@ A strong bullet holds three things — **outcome [X], measured by [Y], by doing 
 - Adjective soup ("dynamic, results-driven"). Delete.
 - Duties copied from a job description.
 - Metrics with no baseline ("improved performance" → improved *from what to what*).
+- Two facts merged into one span or count that the source keeps apart ("led 12 launches across 4 years" when the notes give the 12 launches and the 4 years separately).
 - First person ("I"), articles clutter, and passive voice.
 
 ## Output contract
 
-Return bullets as a plain list. For each rewritten bullet, if a metric was assumed, append `⚠️ confirm: <assumption>` so the user can verify before sending. Run every line through `authentic-voice` — strip buzzwords, keep the person's real voice, don't clone one mold.
+Return bullets as a plain list. For each rewritten bullet that holds an assumed number or a placeholder, end **the bullet's own line** with `⚠️ confirm: <assumption>`, so the flag can never be read apart from the number it covers. Run every line through `authentic-voice` — strip buzzwords, keep the person's real voice, don't clone one mold.

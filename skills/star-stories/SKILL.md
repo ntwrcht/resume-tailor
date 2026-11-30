@@ -1,6 +1,7 @@
 ---
 name: star-stories
 description: Rules for building one specific, quantified STAR proof story mapped to a role's stated need. Use when a command needs a single piece of narrative evidence (cover-letter-writer).
+user-invocable: false
 ---
 
 # STAR Stories

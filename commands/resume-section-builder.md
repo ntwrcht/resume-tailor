@@ -17,10 +17,10 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 ## Process
 1. Pull the real material for this section from the master resume (+ Metrics vault). Never invent facts.
 2. Draft for a recruiter's 6-second skim: strongest signal first, front-loaded, scannable, tight.
-3. Write in the user's captured voice if one exists, else the neutral-human house style — no buzzwords, varied form (authentic-voice).
+3. Write in the user's captured voice if one exists, else the neutral-human house style — no buzzwords, varied form (authentic-voice). A summary is paragraph prose, so finish it with authentic-voice's prose-patterns pass.
 4. Quantify only from real numbers; flag any assumption `⚠️ confirm:`.
 
 ## Output — deliverable first
 1. **The section** — clean and paste-ready, at the top. This *is* the conclusion (pyramid principle).
 2. **What I changed & why** — 2–3 lines, plus any `⚠️ confirm:` items.
-3. **Save?** — offer to write it into the master or a tailored file via `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md`; never save unprompted.
+3. **Save?** — offer to write it into the master or a tailored file via `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md`; never save unprompted. After saving into the master, take a snapshot per resume-library.

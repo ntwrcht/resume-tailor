@@ -1,6 +1,7 @@
 ---
 name: ats-keywords
 description: Rules for parsing a job description into weighted requirements and scoring resume keyword coverage without stuffing. Use when a command analyzes a JD or aligns a resume to one (job-description-analyzer, tailor, cover-letter-writer).
+user-invocable: false
 ---
 
 # ATS Keywords
@@ -31,6 +32,10 @@ For each must-have and strong requirement, mark:
 - ❌ **Missing** — not present.
 
 Report a coverage ratio: `covered must-haves / total must-haves`. Below ~70% on must-haves = weak application; say so plainly.
+
+## Knockouts
+
+Some requirements are screened with a yes/no question before anyone reads the resume: work authorization or sponsorship, a license, a security clearance, on-site or relocation terms. List them separately as questions the user answers truthfully, and keep them out of the coverage ratio, because no wording changes them. Never suggest wording that sidesteps one.
 
 ## Step 4 — Close gaps honestly
 

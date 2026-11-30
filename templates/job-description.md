@@ -1,8 +1,9 @@
 # Job Description — Capture Template
 
 > **This is a template, not your data.** When you point a command at a posting — a URL
-> from a job board, a paste, or a file — intake captures it into this structure. A JD is
-> an *input*, not a library deliverable; its link is recorded in the ApplicationTracker.
+> from a job board, a paste, or a file — intake captures it into this structure. When a
+> tailored resume is filed, a filled copy is saved beside it as `<name>_JD.md`, because
+> postings disappear once they close; its link and copy are recorded in the tracker.
 
 ## Role
 - **Company:**

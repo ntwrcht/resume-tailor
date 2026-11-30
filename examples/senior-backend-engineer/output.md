@@ -1,127 +1,135 @@
 # `/tailor` output — Alex Rivera → Northwind Logistics, Senior Backend Engineer
 
-> **Provenance.** The analysis below was generated 2026-07-15 with Claude Opus 4.8 by
-> executing `commands/tailor.md` against `jd.md` and `master-resume.md`, and pasted in
-> verbatim. Not hand-edited.
+> **Provenance.** Generated 2026-11-30 with Claude Opus 5.5 (`claude-opus-5-5`) by a real run of the plugin at commit `00fac1a` (version 0.3.0):
+> `claude -p "/resume-tailor:tailor" --plugin-dir <this repo> --setting-sources project --permission-mode acceptEdits --allowedTools Read Write Edit Glob Grep "Bash(python3:*)"`,
+> started in an empty temp directory that held only `jd.md` (a copy of `jd.md` here) and
+> `Resume/Master/Rivera_Master_Resume.md` (a copy of `master-resume.md` here), so intake found both
+> on its own. `--setting-sources project` keeps the maintainer's personal Claude Code instructions out
+> of the run, so the output reflects the plugin alone. The run took 21 turns. Below, pasted verbatim
+> and not hand-edited: the command's reply, then the files it wrote, each under its path. It also wrote
+> `Resume/Master/versions/Rivera_Master_2026-11-30_ce96a7a.md` (byte-identical to the master) and
+> `Resume/Tailored/Engineering/Rivera_SWE_NorthwindLogistics_Nov2026_JD.md` (the posting in the
+> `templates/job-description.md` shape), not reproduced here. pandoc and a PDF engine are not
+> installed on the machine, so no PDF was produced.
 >
-> The installed-plugin path was verified the same day against a real `/plugin install`:
-> `${CLAUDE_PLUGIN_ROOT}` resolves, the scaffold / export / tracker all run from the
-> user's working directory, the deliverable files to the naming convention, and nothing
-> is written into the plugin. The remaining difference is argument substitution, not
-> output content.
->
-> **Your run will differ in wording.** What should not differ: the coverage verdict, and
-> which requirements land in the ❌ list.
+> **Your run will differ in wording.** What should not differ: the coverage verdict after
+> tailoring, and which requirements land in the ❌ list. The "before" score is a judgment call
+> and varies between runs (5/9 here, 2/9 in the 0.2.0 run).
 
 ---
 
-## Coverage verdict
+## The command's reply
 
-**6/9 must-haves — 67%. Below the ~70% bar. This is a weak application on paper, and you should know that before you spend an evening on it.**
+## Verdict: weak fit. 6 of 9 must-haves (67%), up from 5 of 9 (56%)
 
-Tailoring moved you 2/9 → 6/9 by surfacing evidence that was already in your master resume and buried. It could not move the other three, because you don't have them: **Go**, **Kubernetes**, and **owning a CI/CD pipeline** are the spine of this role, and no rewrite creates them.
+That's below the ~70% line, so this is a weak application. Three must-haves can't be covered by rewording: **Go**, **Kubernetes**, and **owning CI/CD**. Go matters most, because the posting says the services are "Go end to end." The strong part is the day-to-day work. Northwind's four responsibilities (own a service from schema to on-call, move monolith endpoints onto services, set direction on retries/idempotency/backpressure, mentor mid-level engineers) match the Corvus and Meridian work closely. The tailored resume puts that first.
 
-Read that honestly: the four requirements tailoring fixed were never the problem. The three it couldn't fix are what this team is actually hiring for.
+The master is recorded as version `ce96a7a`.
 
 ### Requirements
 
-| # | Requirement | Weight | Before | After | Evidence / gap |
-|---|---|---|:---:|:---:|---|
-| 1 | 5+ years production backend | Must | ✅ | ✅ | 6 years (2020–present), payments + claims infrastructure |
-| 2 | **Production Go** | Must | ❌ | ❌ | **Genuine gap.** Python only across both roles. Nearest transferable: none — this is a language you either shipped or didn't |
-| 3 | **Kubernetes in production** | Must | ❌ | ❌ | **Genuine gap.** You run AWS ECS + Docker. Container orchestration concepts transfer; manifests, pod debugging, and rollouts do not |
-| 4 | Distributed systems at scale | Must | ⚠️ | ✅ | Idempotency-key table, SQS backpressure, dead-letter queue, Celery/Redis. Was buried in raw notes; now leads |
-| 5 | SQL / Postgres data modeling | Must | ⚠️ | ✅ | Ledger schema, isolation-level fix, covering index, N+1 removal. Was framed as a bug story; now framed as modeling depth |
-| 6 | Deep AWS (EC2, RDS, S3, IAM) | Must | ✅ | ✅ | All four named, plus ECS and CloudWatch. Wrote the team's IAM policies |
-| 7 | **Owning CI/CD pipelines** | Must | ❌ | ❌ | **Genuine gap.** Your master resume says it plainly: "Deploys go through a Jenkins pipeline the platform team owns." You configure; they own |
-| 8 | On-call leadership + postmortems | Must | ⚠️ | ✅ | 3 years on rotation, ~15 blameless postmortems, authored the team's template. Strong evidence, was invisible |
-| 9 | Mentoring / raising the bar | Must | ⚠️ | ✅ | 2 mid-level engineers; one now owns payouts outright |
-| 10 | Event streaming (Kafka/Kinesis) | Nice | ❌ | ❌ | SQS and Celery/Redis only. Queue semantics transfer; streaming does not |
-| 11 | Logistics / supply-chain domain | Nice | ❌ | ❌ | Payments and healthcare claims |
-| 12 | OSS infrastructure contributions | Nice | ⚠️ | ✅ | `ledger-fuzz`, ~200 stars — property-based testing for double-entry ledgers |
+| Requirement | Weight | Before | After | Evidence / gap |
+|---|---|---|---|---|
+| 5+ yrs production backend | Must | ✅ | ✅ | 6 years (2020–present) |
+| Production **Go** | Must | ❌ | ❌ | None. Python only |
+| **Kubernetes** in production | Must | ❌ | ❌ | None. ECS and Docker only |
+| Distributed systems: queues, eventual consistency, backpressure | Must | ✅ | ✅ | SQS, DLQ, backpressure, idempotency at ~8k jobs/min. "Eventual consistency" isn't named anywhere |
+| SQL / Postgres data modeling | Must | ✅ | ✅ | Ledger schema, isolation-level fix, covering index |
+| Deep **AWS** (EC2, RDS, S3, IAM) | Must | ⚠️ | ✅ | Was buried in raw notes and the skills list. Now a bullet, and AWS is in the summary and skills |
+| **Owning CI/CD pipelines** | Must | ❌ | ❌ | The Jenkins pipeline belongs to the platform team. You only write service config |
+| On-call leadership, postmortems | Must | ✅ | ✅ | 3 years on rotation, ~15 postmortems, wrote the team's template |
+| Mentoring | Must | ✅ | ✅ | 2 mid-level engineers, one now owns payouts |
+| Own a service from schema to on-call | Strong | ✅ | ✅ | Payments reconciliation service |
+| Drive the monolith migration | Strong | ⚠️ | ✅ | ~40 endpoints, 8 months, zero downtime, strangler-fig. Now the top Meridian bullet |
+| Direction on retries, idempotency, backpressure | Strong | ✅ | ✅ | Retry rewrite: duplicate charges went from ~12/month to 0 |
+| Mentor through design review | Strong | ⚠️ | ⚠️ | Mentoring is real, but "design review" isn't in your notes |
+| Kafka / Kinesis | Nice | ❌ | ❌ | SQS is a queue, not event streaming |
+| Logistics domain | Nice | ❌ | ❌ | None |
+| Open-source infra tooling | Nice | ⚠️ | ⚠️ | `ledger-fuzz` (~200★) is testing tooling, not infra |
 
-**Highest-leverage fixes, ranked:**
+The posting has no knockout questions (work authorization, clearance, relocation).
 
-1. **Nothing on this resume closes #2, #3, or #7.** Ranked first because it's the honest answer: the highest-leverage move here is a decision, not an edit. See Gaps.
-2. Lead with idempotency and backpressure (#4) — it's your strongest true match and it was invisible.
-3. Surface the postmortem leadership (#8). "Authored the template the team still uses" is senior-scope evidence sitting in a footnote.
-4. Put `ledger-fuzz` on the page (#12) — it's the only OSS infrastructure signal you have, and the JD asks.
+### What changed
+- **Summary** now opens with "6 years building production backend services," which mirrors the JD. It names the AWS, Postgres, queue, idempotency and on-call work and keeps your 3am line from the voice sample. It doesn't mention Go or Kubernetes.
+- **Skills** lead with the JD's must-haves in the JD's spelling. Jenkins is listed as "pipeline user," which is accurate.
+- **Bullets:** the idempotency, backpressure and postmortem work now sits at the top of Corvus. At Meridian, the monolith migration and the AWS/IAM work moved above the latency win. Every number comes from your metrics list. Your 8k jobs/min is not presented as comparable to their 40k events/min.
 
----
+### Files
+- `Resume/Tailored/Engineering/Rivera_SWE_NorthwindLogistics_Nov2026.md`: the tailored resume. Its first line records the master version and the JD copy.
+- `Resume/Tailored/Engineering/Rivera_SWE_NorthwindLogistics_Nov2026_JD.md`: the full posting, saved in the job-description template's shape.
+- **The PDF wasn't created.** The export failed because pandoc and a PDF engine aren't installed. To enable it, run `brew install pandoc` and `pip install weasyprint`, then:
+  `python3 /Users/ntwrcht/resume-tailor/scripts/export.py --to pdf 'Resume/Tailored/Engineering/Rivera_SWE_NorthwindLogistics_Nov2026.md'`
+- **Your master resume has no email address.** I left it off the contact line, so add it before exporting.
 
-## Tailored resume
-
-### Alex Rivera · Senior Backend Engineer
-Austin, TX · remote-friendly · linkedin.com/in/example · github.com/example
-
-#### Summary
-Backend engineer, six years, mostly payments infrastructure in Python — queues, idempotency, and the parts of distributed systems that only break at 3am under load. Owned the reconciliation service end to end: schema, backpressure, on-call rotation, and the postmortems afterward.
-
-#### Skills
-**Distributed systems:** idempotency, backpressure, eventual consistency, retries, dead-letter queues, SQS, Celery/Redis
-**Databases:** Postgres — relational data modeling, isolation levels, indexing, query optimization
-**AWS:** EC2, RDS, S3, IAM, ECS, CloudWatch
-**Languages:** Python (FastAPI, Django), SQL, Bash
-**Operations:** on-call rotation, incident response, blameless postmortems, Docker
-
-#### Experience
-
-**Corvus Payments — Senior Software Engineer (2022–present)**
-- Cut duplicate charges from ~12/month to zero, sustained 14 months, by making every reconciliation job idempotent behind an idempotency-key table.
-- Held 8k jobs/minute at peak after a Black Friday spike melted the database — added backpressure through SQS visibility timeouts and a dead-letter queue. `⚠️ confirm: master resume says "about 8k jobs/minute"; confirm the exact peak before sending.`
-- Traced a phantom-read bug in the ledger balance check to a read-committed isolation level, moved it to serializable, and wrote up the isolation-level reasoning the team still works from.
-- Ran ~15 blameless postmortems across 3 years on-call, and wrote the postmortem template the team still uses.
-- Mentored 2 mid-level engineers; one now owns the payouts service outright.
-- Own the payments reconciliation service end to end — Python (FastAPI), Postgres, SQS, AWS ECS.
-
-**Meridian Health — Software Engineer (2020–2022)**
-- Cut p99 on the claims-lookup endpoint from 1.4s to 310ms with a covering index and by killing an N+1 in the serializer.
-- Migrated ~40 endpoints off a Rails monolith with zero downtime over 8 months, using a strangler-fig proxy.
-- Built the claims-ingestion API on Python/Django with Celery and Redis for async work.
-- Ran the team's services on EC2, RDS Postgres, and S3, and wrote the IAM policies for them.
-
-#### Projects
-- **`ledger-fuzz`** (~200 GitHub stars) — property-based testing tool for double-entry ledgers. Python + Hypothesis.
-
-#### Education
-- B.S. Computer Science, University of Texas at Austin, 2020.
-
----
-_Coverage: 2/9 → 6/9 must-haves (67%). Gaps: Go, Kubernetes, CI/CD ownership — see below._
-
----
-
-## Tracker
-
-Row written to `Resume/Applications/ApplicationTracker.xlsx`:
-
-| Date | Company | Role | Category | Resume file | Cover letter | JD link | Status | Next action | Notes |
-|---|---|---|---|---|---|---|---|---|---|
-| 2026-07-15 | Northwind Logistics | Senior Backend Engineer | Engineering | Rivera_SWE_Northwind_Jul2026.pdf | | (posting) | Applied | | 67% must-have coverage; Go/K8s/CI-CD gaps |
-
-Filed at `Resume/Tailored/Engineering/Rivera_SWE_Northwind_Jul2026.pdf` (`.md` source kept alongside).
-
----
+### Tracker
+I added Northwind Logistics / Senior Backend Engineer to `Resume/Applications/applications.csv`. The row says **Applied, 2026-11-30**, with master `ce96a7a`. The JD link points to the local `jd.md` because the posting had no URL. No source was recorded because you didn't say how you found the role. When you actually send the application, run `/library log Northwind Logistics Applied` with the date you sent it, which resets the follow-up timers. If you never send it, run `/library log Northwind Logistics Withdrawn` to keep it out of your response rates. The spreadsheet copy wasn't rebuilt because openpyxl isn't installed (`pip install openpyxl`); the CSV is up to date.
 
 ## Gaps to address
+1. ❌ **Production Go.** Nothing close in your history. The nearest evidence is six years of production Python services with the same concerns Northwind lists (retries, idempotency, backpressure, Postgres). If you've written any Go, even outside work, tell me and I'll add it with the right scope. If not, address it head-on in a cover letter or screen. Don't hint at Go on the resume.
+2. ❌ **Kubernetes in production.** The nearest evidence is running containerized services on AWS ECS with Docker. That's real container experience, but it isn't writing manifests or debugging pods.
+3. ❌ **Owning CI/CD.** Your notes say the platform team owns the Jenkins pipeline and you write the service config. The posting says explicitly "not just use it," so I didn't stretch this. If you've ever changed pipeline stages or built a deploy path yourself, tell me.
+4. ⚠️ **Eventual consistency.** The posting names it and your notes don't. Your SQS/DLQ and idempotency work probably involved it. If you can describe a real case, I'll add it in those words.
+5. ⚠️ **Mentoring through design review.** Confirm whether your mentoring included reviewing their designs. If so, I'll add "through design review" to the bullet.
 
-Three must-haves are missing and cannot be honestly closed. Listed with the nearest real evidence you have — that's for *your* judgment about whether to apply and what to say, not text to paste onto the resume.
+**`⚠️ confirm:` flags in the resume:**
+- *Corvus, on-call bullet:* "driving incident response" comes from your voice sample ("I'm the one who figures out why"), not from a specific note. Confirm you led incident response on your rotations, not only took part. **Then delete the flag before exporting**, because it will otherwise appear in the PDF.
 
-**❌ Production Go** — the hard one. Northwind is Go end to end; you have zero. There's no transferable evidence to surface: you either shipped Go in production or you didn't, and the interview will find out in ten minutes.
-*Nearest real thing:* six years of production backend judgment that transfers across languages, and a demonstrated ability to learn a stack deeply enough to argue about isolation levels. That is an argument you can make to a human in a cover letter. **It is not something I will put on your resume as a Go skill.**
+---
 
-**❌ Kubernetes in production** — you run AWS ECS. The concepts overlap honestly: containers, orchestration, rollouts, health checks. What doesn't transfer is exactly what the JD asks for — writing manifests, debugging failing pods, managing rollouts. ECS shields you from most of it.
-*Nearest real thing:* ECS + Docker in production at 8k jobs/min. Say "ECS" and let them decide; do not say "container orchestration" and hope it reads as K8s. That's the kind of blur that gets caught.
+## File: `Resume/Tailored/Engineering/Rivera_SWE_NorthwindLogistics_Nov2026.md`
 
-**❌ Owning CI/CD pipelines** — your own master resume draws this line: *"I write the service config, they own the pipeline itself."* This role explicitly does not want that split — it says you own your deploy path.
-*Nearest real thing:* none worth stretching. This is a genuine scope difference, not a wording problem.
+````markdown
+<!-- resume-tailor: master ce96a7a · posting Rivera_SWE_NorthwindLogistics_Nov2026_JD.md -->
 
-**A caveat the requirements table doesn't capture:** the JD describes ~40k events/minute. Your peak is ~8k jobs/minute — a 5x gap. Your distributed-systems evidence is real and it scored ✅, but "at scale" means something different to them than to your current system. Expect that question.
+## Alex Rivera · Senior Backend Engineer
+Austin, TX (remote-friendly) · linkedin.com/in/example · github.com/example
 
-### The honest read
+## Summary
+Backend engineer with 6 years building production backend services, mostly payments and billing infrastructure in Python on AWS. Owns services end to end: Postgres schema, queues, retries and idempotency, on-call. Happiest debugging something that only breaks at 3am under load, then making sure it can't break the same way twice.
 
-You cover 6/9, and the 3 you miss are the three the role is built on. Coverage math says 67%; the shape of the miss says worse. Two of the three gaps (Go, Kubernetes) are learnable, and neither is learnable between now and this application's deadline.
+## Skills
+- **Distributed systems:** queues (SQS, Celery + Redis), idempotency, retries, backpressure, dead-letter queues
+- **SQL / Postgres:** relational data modeling, ledger schemas, transaction isolation, query and index tuning
+- **AWS:** EC2, RDS, S3, IAM, ECS, CloudWatch
+- **On-call:** incident response, blameless postmortems
+- **Languages:** Python (expert), SQL, Bash, some TypeScript
+- **Frameworks / tools:** FastAPI, Django, Celery, Docker, Jenkins (pipeline user)
 
-Tailoring did what it can: your true evidence is now visible instead of buried. That's the ceiling for this posting. If you apply anyway, apply knowing the pitch is "six years of backend judgment, will learn your stack" — which is a real pitch that sometimes works, and is a decision only you can make.
+## Experience
+### Corvus Payments — Senior Software Engineer (2022–present)
+_Own the payments reconciliation service end to end: Python (FastAPI), Postgres, SQS, AWS ECS._
+- Cut duplicate charges from ~12/month to 0, held for 14 months, by rewriting the retry path so every job is idempotent behind an idempotency-key table.
+- Added backpressure to the reconciliation pipeline (peak ~8k jobs/minute) with SQS visibility timeouts and a dead-letter queue, after a Black Friday spike took down the database.
+- Led the team's blameless postmortem process after the duplicate-charge incident: wrote the postmortem template the team still uses and ran ~15 postmortems.
+- On the on-call rotation for 3 years, driving incident response for the reconciliation service. ⚠️ confirm: you led incident response (not only joined it) on your rotations
+- Tracked down a 3-day phantom-read bug in the Postgres ledger's balance check; moved it from read-committed to serializable isolation and wrote up the fix.
+- Mentored 2 mid-level engineers; one now owns the payouts service.
 
-**What I did not do:** add Go to your skills list because you've "seen it," describe ECS as Kubernetes-adjacent, or call configuring a Jenkins job "CI/CD ownership." Every one of those would have moved 67% to 100%, and every one would have fallen apart in the first screen.
+### Meridian Health — Software Engineer (2020–2022)
+- Migrated ~40 endpoints off a Rails monolith onto a Django service over 8 months with zero downtime, routing traffic through a strangler-fig proxy.
+- Wrote the IAM policies for the team's services on AWS: EC2, RDS Postgres, and S3 for document storage.
+- Cut p99 latency on the claims lookup endpoint from 1.4s to 310ms by adding a covering index and removing an N+1 query in the serializer.
+- Built the claims-ingestion API in Python (Django) and Postgres, with Celery + Redis for async work.
+
+## Projects
+- **ledger-fuzz:** property-based testing tool for double-entry ledgers (Python + Hypothesis), ~200 GitHub stars.
+
+## Education & certifications
+- B.S. Computer Science, University of Texas at Austin, 2020
+
+<!-- Coverage note. Must-haves before 5/9 (56%), after 6/9 (67%), below the 70% bar. Gaps: production Go (none; Python only), Kubernetes in production (none; ECS and Docker only), owning CI/CD pipelines (uses a platform-owned Jenkins pipeline, does not own it). Partial: eventual consistency not named in evidence; mentoring through design review unconfirmed. Nice-to-haves: no Kafka or Kinesis, no logistics domain. -->
+````
+
+## File: `Resume/Applications/applications.csv`
+
+```csv
+Date,Company,Role,Category,Master version,Source,Resume file,Cover letter file,JD link,JD copy,Status,Next action,Notes
+2026-11-30,Northwind Logistics,Senior Backend Engineer,Engineering,ce96a7a,,Rivera_SWE_NorthwindLogistics_Nov2026.pdf,,jd.md,Rivera_SWE_NorthwindLogistics_Nov2026_JD.md,Applied,,
+```
+
+## File: `Resume/Applications/status-log.csv`
+
+```csv
+Date,Company,Role,Status,Note
+2026-11-30,Northwind Logistics,Senior Backend Engineer,Applied,
+```

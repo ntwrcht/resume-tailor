@@ -12,6 +12,7 @@ import os
 
 SUBDIRS = [
     "Master",
+    "Master/versions",
     "Tailored/ProductManagement",
     "Tailored/Engineering",
     "Tailored/General",
