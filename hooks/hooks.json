@@ -1,5 +1,5 @@
 {
-  "description": "Keeps user data out of the plugin folder: refuses Write and Edit calls under ${CLAUDE_PLUGIN_ROOT}.",
+  "description": "Keeps user data out of the plugin folder: refuses Write, Edit, MultiEdit, and NotebookEdit calls under ${CLAUDE_PLUGIN_ROOT}.",
   "hooks": {
     "PreToolUse": [
       {

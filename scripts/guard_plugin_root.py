@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: refuse Write and Edit calls that target the plugin's own folder.
+"""PreToolUse hook: refuse Write, Edit, MultiEdit, and NotebookEdit calls inside the plugin folder.
 
 User data belongs in the user's Resume/ library, never under ${CLAUDE_PLUGIN_ROOT}.
 Claude Code passes the tool call as JSON on stdin; this prints a deny decision when

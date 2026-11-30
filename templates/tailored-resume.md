@@ -27,4 +27,4 @@ _JD must-haves first, exact spelling the JD uses. Only skills backed by real evi
 -
 
 ---
-_Coverage note appended by the command: must-have ratio before → after, and honest gaps._
+_Coverage note appended by the command inside an HTML comment, like the lineage line, so it stays in the `.md` and never reaches the exported document: must-have ratio before → after, and honest gaps._

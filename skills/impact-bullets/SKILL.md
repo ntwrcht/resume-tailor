@@ -40,6 +40,7 @@ A strong bullet holds three things — **outcome [X], measured by [Y], by doing 
 - Adjective soup ("dynamic, results-driven"). Delete.
 - Duties copied from a job description.
 - Metrics with no baseline ("improved performance" → improved *from what to what*).
+- Two facts merged into one span or count that the source keeps apart ("led 12 launches across 4 years" when the notes give the 12 launches and the 4 years separately).
 - First person ("I"), articles clutter, and passive voice.
 
 ## Output contract

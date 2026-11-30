@@ -10,7 +10,7 @@ export: edits made in it are overwritten on the next update.
 An application is matched by (Company, Role), ignoring case. Only the fields you pass
 change; omitted fields keep their value. A new or changed status appends a dated row
 to the log, so the history of an application is never overwritten. Without --role,
-the company alone must match exactly one application.
+the company must have one application, or exactly one open one among several.
 
 A 0.2 tracker (ApplicationTracker.xlsx or ApplicationTracker.csv with the old columns)
 is imported the first time this runs, and the original is renamed to
@@ -27,6 +27,7 @@ import csv
 import os
 import re
 import sys
+import unicodedata
 import zipfile
 from datetime import date, datetime
 
@@ -103,7 +104,8 @@ def normalize_status(value):
 
 
 def key(company, role) -> tuple:
-    return (str(company or "").strip().casefold(), str(role or "").strip().casefold())
+    norm = lambda v: unicodedata.normalize("NFC", str(v or "")).strip().casefold()
+    return (norm(company), norm(role))
 
 
 def read_csv(path: str, exact=None, required=()) -> list:
@@ -119,7 +121,13 @@ def read_csv(path: str, exact=None, required=()) -> list:
         # utf-8-sig drops the byte-order mark Excel adds when it saves "CSV UTF-8".
         with open(path, newline="", encoding="utf-8-sig") as fh:
             reader = csv.DictReader(fh)
-            rows = [dict(row) for row in reader]
+            rows = []
+            for row in reader:
+                if None in row or None in row.values():
+                    raise TrackerError(f"{path} line {reader.line_num} has a different number of fields "
+                                       "than the header; a value containing a comma needs double quotes. "
+                                       "Nothing was written; fix that line and run again.")
+                rows.append(dict(row))
             header = reader.fieldnames or []
     except UnicodeDecodeError:
         raise TrackerError(f"{path} is not UTF-8 text; open it and save it as \"CSV UTF-8\", then run again")
@@ -173,7 +181,11 @@ def cell_text(value) -> str:
 
 
 def read_legacy_rows(path: str) -> tuple:
-    """(rows as dicts, None) for a 0.2 tracker, or (None, reason) when it cannot be read here."""
+    """(rows as dicts, None) for a 0.2 tracker, or (None, reason) when it cannot be read here.
+
+    In a workbook, the sheet named Applications (0.2's name) wins, then the first sheet
+    whose first row has a Company column.
+    """
     if path.endswith(".csv"):
         try:
             return read_csv(path, required=("Company",)), None
@@ -186,13 +198,19 @@ def read_legacy_rows(path: str) -> tuple:
     try:
         wb = load_workbook(path, read_only=True)
         try:
-            rows = list(wb.worksheets[0].iter_rows(values_only=True))
+            sheets = sorted(wb.worksheets, key=lambda ws: ws.title != "Applications")
+            rows = None
+            for sheet in sheets:
+                candidate = list(sheet.iter_rows(values_only=True))
+                if candidate and "Company" in [cell_text(h) for h in candidate[0]]:
+                    rows = candidate
+                    break
         finally:
             wb.close()
     except Exception as exc:  # openpyxl raises several types for damaged or encrypted files
         return None, f"it could not be opened ({exc.__class__.__name__}); save it again as .xlsx or .csv"
-    if not rows:
-        return [], None
+    if rows is None:
+        return None, "no sheet has a Company column in its first row; put the tracker on its own sheet"
     header = [cell_text(h) for h in rows[0]]
     return [dict(zip(header, (cell_text(v) for v in row))) for row in rows[1:] if any(row)], None
 
@@ -213,9 +231,11 @@ def is_own_export(path: str) -> bool:
     return names is not None and EXPORT_SHEET in names
 
 
-def import_legacy(app_dir: str, apps: list, log_rows: list) -> list:
-    """Fold any 0.2 tracker into the ledger once, then rename it so it is not read again.
+def import_legacy(app_dir: str, apps: list, log_rows: list, renames: list) -> list:
+    """Fold any 0.2 tracker into the ledger once.
 
+    Adds (original, backup) pairs to renames; finish_import renames them only after the
+    ledger is written, so a failed write leaves the 0.2 file to import next time.
     Returns messages for the user. An existing ledger row with the same company and
     role wins over the imported one. A status outside the eight keeps the user's own
     word, and the report groups it under Other.
@@ -259,12 +279,17 @@ def import_legacy(app_dir: str, apps: list, log_rows: list) -> list:
         while os.path.exists(backup):
             backup = os.path.join(app_dir, f"ApplicationTracker.v0.2-backup-{n}{ext}")
             n += 1
-        os.replace(path, backup)
+        renames.append((path, backup))
         messages.append(f"imported {imported} application(s) from {path}; original kept as {backup}")
         if odd:
             messages.append("these imported statuses are not one of the eight, so the report lists them "
                             "under Other; set each with /library log: " + "; ".join(odd))
     return messages
+
+
+def finish_import(renames: list) -> None:
+    for original, backup in renames:
+        os.replace(original, backup)
 
 
 def company_matches(apps: list, company: str) -> list:
@@ -353,8 +378,6 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
     """
     status = normalize_status(args.status)
     when = check_date(args.date) or date.today().strftime("%Y-%m-%d")
-    check_name("company", args.company)
-    check_name("role", args.role)
     fields = {
         "Category": args.category, "Master version": args.master_version, "Source": args.source,
         "Resume file": args.resume, "Cover letter file": args.cover, "JD link": args.jd,
@@ -372,6 +395,8 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
                            "pass one of those roles, or run /tailor to add a new application")
 
     if index == -1:
+        check_name("company", args.company)
+        check_name("role", args.role)
         app = {c: "" for c in COLUMNS}
         app.update({"Date": when, "Company": args.company, "Role": args.role or ""})
         app.update({k: v for k, v in fields.items() if v is not None})
@@ -392,6 +417,10 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
         app.update({k: v for k, v in fields.items() if v is not None and not app.get(k)})
         return "updated", None
     app.update({k: v for k, v in fields.items() if v is not None})
+    if status == "Applied" == app.get("Status") and args.date and when != app.get("Date"):
+        app["Date"] = when
+        return "updated", {"Date": when, "Company": app["Company"], "Role": app["Role"],
+                           "Status": "Applied", "Note": args.log_note or "application date set by the user"}
     if status is None or status == app.get("Status"):
         return "updated", None
     app["Status"] = status
@@ -420,8 +449,8 @@ def main(argv=None) -> int:
     except TrackerError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    imported_log = []
-    messages = import_legacy(app_dir, apps, imported_log) if os.path.isdir(app_dir) else []
+    imported_log, renames = [], []
+    messages = import_legacy(app_dir, apps, imported_log, renames) if os.path.isdir(app_dir) else []
 
     try:
         action, entry = apply_change(args, apps, log_rows + imported_log)
@@ -429,6 +458,7 @@ def main(argv=None) -> int:
         if imported_log:
             write_csv(apps_path, COLUMNS, apps)
             write_csv(log_path, LOG_COLUMNS, log_rows + imported_log)
+            finish_import(renames)
         print("\n".join(messages + [f"error: {exc}"]), file=sys.stderr)
         return 2
 
@@ -443,6 +473,7 @@ def main(argv=None) -> int:
         elif not os.path.exists(log_path):
             write_csv(log_path, LOG_COLUMNS, [])
         write_csv(apps_path, COLUMNS, apps)
+        finish_import(renames)
     except OSError as exc:
         print(f"error: could not write the tracker ({exc.strerror or exc}: {exc.filename}); "
               "close the file if a spreadsheet has it open, then run again", file=sys.stderr)

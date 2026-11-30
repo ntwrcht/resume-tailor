@@ -132,13 +132,18 @@ def report(root: str, today) -> str:
     apps = track.read_csv(os.path.join(app_dir, track.APPS_FILE), exact=track.COLUMNS)
     log_rows = track.read_csv(os.path.join(app_dir, track.LOG_FILE), exact=track.LOG_COLUMNS)
     notes = []
-    imported_log = []
+    imported_log, renames = [], []
     if os.path.isdir(app_dir):
-        notes = track.import_legacy(app_dir, apps, imported_log)
+        notes = track.import_legacy(app_dir, apps, imported_log, renames)
         if imported_log:
-            track.write_csv(os.path.join(app_dir, track.APPS_FILE), track.COLUMNS, apps)
-            log_rows += imported_log
-            track.write_csv(os.path.join(app_dir, track.LOG_FILE), track.LOG_COLUMNS, log_rows)
+            try:
+                track.write_csv(os.path.join(app_dir, track.APPS_FILE), track.COLUMNS, apps)
+                log_rows += imported_log
+                track.write_csv(os.path.join(app_dir, track.LOG_FILE), track.LOG_COLUMNS, log_rows)
+                track.finish_import(renames)
+            except OSError as exc:
+                raise track.TrackerError(f"could not write the tracker ({exc.strerror or exc}: {exc.filename}); "
+                                         "close the file if a spreadsheet has it open, then run again")
             notes.append(track.export_xlsx(app_dir, apps, log_rows))
 
     lines = [f"# Application library ({today.isoformat()})", ""]

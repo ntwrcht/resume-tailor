@@ -16,7 +16,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 1. **Extract & weight** every requirement into must-have / strong / nice-to-have; split hard skills from scope/soft signals.
 2. **Surface hidden signals** — the real level, the pain the team is hiring to fix, and any red flags (scope creep, vague title, "wear many hats").
 3. **Score coverage** against the resume: ✅ / ⚠️ / ❌ per requirement + must-have coverage ratio.
-4. **Pull out knockouts**: requirements an employer can screen on with a yes/no question before anyone reads the resume, such as work authorization or sponsorship, a license, a security clearance, on-site or relocation terms. Keep them out of the coverage ratio; no wording changes them.
+4. **Pull out knockouts** as ats-keywords defines them, and keep them out of the coverage ratio.
 
 ## Output
 1. **Verdict first** — should the user apply? Coverage ratio + one-line rationale.

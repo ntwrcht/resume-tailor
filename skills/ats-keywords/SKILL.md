@@ -33,6 +33,10 @@ For each must-have and strong requirement, mark:
 
 Report a coverage ratio: `covered must-haves / total must-haves`. Below ~70% on must-haves = weak application; say so plainly.
 
+## Knockouts
+
+Some requirements are screened with a yes/no question before anyone reads the resume: work authorization or sponsorship, a license, a security clearance, on-site or relocation terms. List them separately as questions the user answers truthfully, and keep them out of the coverage ratio, because no wording changes them. Never suggest wording that sidesteps one.
+
 ## Step 4 — Close gaps honestly
 
 - ⚠️ Weak → surface real evidence higher and quantify it (hand to `impact-bullets`).

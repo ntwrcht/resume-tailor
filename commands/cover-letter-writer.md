@@ -25,5 +25,5 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 ## Output
 Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for naming/format.
 - A ~250–300 word letter, ready to send.
-- File it at `Resume/CoverLetters/<Company>_<RoleTag>_CoverLetter.docx` (keep the `.md` source); add or update the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py` with `--company`, `--role`, `--cover`, `--master-version`, and `--fill-blank` (values in single quotes), so an existing row keeps the master version of the resume already sent and its status.
+- File it at `Resume/CoverLetters/<Company>_<RoleTag>_CoverLetter.docx` (keep the `.md` source; if a file with that name exists, ask before overwriting it); add or update the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py` with `--company`, `--role`, `--cover`, `--master-version`, and `--fill-blank` (values in single quotes; write an apostrophe as `'\''`), so an existing row keeps the master version of the resume already sent and its status. If it exits 2 listing the company's roles, ask whether the letter goes with one of them (rerun with that `--role`) or is a new application (rerun without `--fill-blank`, adding `--category`).
 - Every claim backed by resume evidence — never invent.
