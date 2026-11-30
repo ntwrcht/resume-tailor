@@ -1,17 +1,18 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "grill-me": {
       "source": "ntwrcht/blvck-skills",
       "sourceType": "github",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "f2daa8a8e6a2f44f4b06223a26bef39fe61b95337ec40097d1209f95c33ebf91"
+      "computedHash": ""
     },
     "grilling": {
       "source": "ntwrcht/blvck-skills",
+      "commit": "cc60fd43b2f36dc9b3b3ba68cb76914e6b952b3b",
       "sourceType": "github",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "19ab299cdec763131862205ba4614abf2395772bc837de893fac6e23d1f1b811"
+      "computedHash": "65e021dccf5e38a92d6a65b244ed47c7bf199f27de5408d78cccd9f2b5d7a962"
     }
   }
 }
