@@ -22,7 +22,8 @@ import shutil
 import sys
 from datetime import date, datetime
 
-import track
+sys.dont_write_bytecode = True  # keep the plugin folder free of __pycache__ on users' machines
+import track  # noqa: E402
 
 HEARD_BACK = {"Screen", "Onsite", "Offer"}
 END_STATES = {"Offer", "Rejected", "Withdrawn", "Ghosted"}

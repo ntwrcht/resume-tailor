@@ -500,7 +500,9 @@ def main(argv=None) -> int:
         if imported_log:
             write_csv(log_path, LOG_COLUMNS, log_rows + imported_log)
             log_rows = log_rows + imported_log
-        if entry:
+        last = [e for e in log_rows if entry and key(e.get("Company"), e.get("Role")) == key(entry["Company"], entry["Role"])]
+        repeat = bool(last) and (last[-1].get("Status"), last[-1].get("Date")) == (entry["Status"], entry["Date"])
+        if entry and not repeat:
             append_log(log_path, entry)
             log_rows.append(entry)
         elif not os.path.exists(log_path):
