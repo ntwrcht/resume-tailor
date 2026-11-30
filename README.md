@@ -209,8 +209,9 @@ The architecture keeps changes small — adding a capability is usually one new 
 python3 -m py_compile scripts/*.py                    # scripts must compile
 python3 scripts/init_library.py --root /tmp/rt-check  # smoke-test the scaffold
 claude plugin validate .                              # manifest, commands, skills, hook
-python3 docs/make_demo_gif.py                         # rebuild the README demo from output.md (needs Pillow)
 ```
+
+If you regenerate `examples/senior-backend-engineer/output.md`, or change the report `scripts/library.py` prints or the eval fixture the demo uses, also rebuild the README demo on macOS with `python3 docs/make_demo_gif.py` (needs Pillow; see `docs/RECORDING.md`).
 
 Two things to know when developing: the plugin's hook refuses edits inside the plugin folder, so a session started with `claude --plugin-dir .` from this repo cannot edit the repo; and granting Bash to `claude plugin eval` runs the cases in the OS sandbox, which refuses to start while `~/.ssh` contains a symbolic link.
 

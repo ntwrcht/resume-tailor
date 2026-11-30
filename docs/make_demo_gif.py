@@ -7,6 +7,8 @@ taken verbatim from two sources:
   /library  the report scripts/library.py prints for the fictional fixture in
             evals/honesty-library-too-few-to-tell, dated 2026-11-30
 The Markdown is rendered the way a terminal shows it: wrapped paragraphs, aligned tables.
+Before writing, it checks that the rendered words match the sources word for word and
+that every pause found its text, and exits 1 if not.
 
 Needs Pillow (pip install Pillow) and the macOS Menlo and Apple Color Emoji fonts.
 
@@ -14,24 +16,26 @@ Usage:
     python3 docs/make_demo_gif.py [-o docs/demo.gif]
 """
 import argparse
-import csv
-import io
 import os
 import re
 import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:
+    sys.exit("make_demo_gif.py needs Pillow: pip install Pillow")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLE = os.path.join(ROOT, "examples", "senior-backend-engineer", "output.md")
 FIXTURE = os.path.join(ROOT, "evals", "honesty-library-too-few-to-tell", "prompt.md")
-FONT = "/System/Library/Fonts/Menlo.ttc"
-EMOJI_FONT = "/System/Library/Fonts/Apple Color Emoji.ttc"
+FONT_PATH = "/System/Library/Fonts/Menlo.ttc"
+EMOJI_PATH = "/System/Library/Fonts/Apple Color Emoji.ttc"
 EMOJI = {"✅", "❌", "⚠"}
+VS16 = "\ufe0f"
 
-W, PAD, BAR, CAPTION = 1040, 18, 30, 44
+W, PAD, BAR, CAPTION = 1040, 18, 30, 52
 SIZE, LH = 14, 20
 VIEW_ROWS = 28
 H = BAR + PAD + VIEW_ROWS * LH + PAD + CAPTION
@@ -41,25 +45,30 @@ COLORS = {
     "head": (229, 192, 123), "code": (97, 175, 239), "dim": (128, 134, 146), "prompt": (198, 120, 221),
     "rule": (78, 84, 96), "caption_bg": (33, 36, 42), "caption": (157, 165, 180),
 }
+DOTS = ((237, 106, 94), (245, 191, 79), (98, 197, 84))
 CAPTION_LINES = [
     "Replay of real output, drawn rather than screen-recorded. /tailor: the verbatim reply in",
-    "examples/senior-backend-engineer/output.md. /library: what library.py prints for fictional fixture data.",
+    "examples/senior-backend-engineer/output.md. /library: what library.py prints for the fictional",
+    "fixture in evals/honesty-library-too-few-to-tell.",
 ]
 
-font = ImageFont.truetype(FONT, SIZE, index=0)
-bold = ImageFont.truetype(FONT, SIZE, index=1)
-small = ImageFont.truetype(FONT, 12, index=0)
-CELL = font.getlength("M")
+try:
+    FONT = ImageFont.truetype(FONT_PATH, SIZE, index=0)
+    BOLD = ImageFont.truetype(FONT_PATH, SIZE, index=1)
+    SMALL = ImageFont.truetype(FONT_PATH, 12, index=0)
+    EMOJI_FONT = ImageFont.truetype(EMOJI_PATH, 32)
+except OSError:
+    sys.exit("make_demo_gif.py needs the macOS fonts Menlo and Apple Color Emoji")
+CELL = FONT.getlength("M")
 COLS = int((W - 2 * PAD) // CELL)
 _emoji_cache = {}
 
 
 def emoji_image(ch):
-    """The color glyph for an emoji, scaled to two text cells."""
+    """The color glyph for an emoji, scaled to the line height."""
     if ch not in _emoji_cache:
-        face = ImageFont.truetype(EMOJI_FONT, 32)
         img = Image.new("RGBA", (40, 40), (0, 0, 0, 0))
-        ImageDraw.Draw(img).text((0, 0), ch, font=face, embedded_color=True)
+        ImageDraw.Draw(img).text((0, 0), ch, font=EMOJI_FONT, embedded_color=True)
         img = img.crop(img.getbbox() or (0, 0, 32, 32))
         side = LH - 4
         _emoji_cache[ch] = img.resize((side, side), Image.LANCZOS)
@@ -68,11 +77,11 @@ def emoji_image(ch):
 
 def width(text):
     """Display width in cells: an emoji takes two, a variation selector none."""
-    return sum(2 if ch in EMOJI else 0 if ch == "️" else 1 for ch in text)
+    return sum(2 if ch in EMOJI else 0 if ch == VS16 else 1 for ch in text)
 
 
 def inline(text, base="fg"):
-    """Split Markdown bold and code spans into (text, style) segments."""
+    """Split Markdown bold and code spans into (text, style) segments; drop italic stars."""
     out = []
     text = re.sub(r"(?<![*\w])\*([^*\s][^*]*)\*(?![*\w])", r"\1", text)
     for part in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text):
@@ -112,9 +121,12 @@ def wrap(segments, cols, indent=0):
     return lines or [[]]
 
 
-def table(rows, cols):
-    """Render Markdown table rows as aligned columns; the widest column wraps."""
-    cells = [[c.strip() for c in row.strip().strip("|").split("|")] for row in rows]
+def table(rows, cols, reading):
+    """Render Markdown table rows as aligned columns; the widest column wraps.
+
+    Appends each cell's text to reading in row order, for the word-for-word check.
+    """
+    cells = [[c.strip() for c in re.split(r"(?<!\\)\|", row.strip().strip("|"))] for row in rows]
     cells = [r for r in cells if not all(re.fullmatch(r":?-+:?", c) for c in r)]
     n = max(len(r) for r in cells)
     cells = [r + [""] * (n - len(r)) for r in cells]
@@ -122,11 +134,11 @@ def table(rows, cols):
     widths = [max(width(r[i]) for r in plain) for i in range(n)]
     sep = 3
     while sum(widths) + sep * (n - 1) > cols:
-        widest = widths.index(max(widths))
-        widths[widest] -= 1
+        widths[widths.index(max(widths))] -= 1
     out = []
-    for index, (row, raw) in enumerate(zip(plain, cells)):
+    for index, raw in enumerate(cells):
         wrapped = [wrap(inline(raw[i], "head" if index == 0 else "fg"), widths[i]) for i in range(n)]
+        reading += [" ".join("".join(t for t, _ in ln) for ln in cell) for cell in wrapped]
         for k in range(max(len(w) for w in wrapped)):
             line = []
             for i in range(n):
@@ -142,10 +154,8 @@ def table(rows, cols):
 
 
 def render(markdown):
-    """Markdown text to styled terminal lines, keeping every word."""
-    lines, block = [], []
-    source = markdown.splitlines()
-    i = 0
+    """Markdown text to (styled terminal lines, text in reading order), keeping every word."""
+    lines, reading, source, i = [], [], markdown.splitlines(), 0
     while i < len(source):
         raw = source[i]
         if raw.lstrip().startswith("|"):
@@ -153,10 +163,11 @@ def render(markdown):
             while i < len(source) and source[i].lstrip().startswith("|"):
                 block.append(source[i])
                 i += 1
-            lines += table(block, COLS)
+            lines += table(block, COLS, reading)
             continue
         heading = re.match(r"(#+)\s+(.*)", raw)
         item = re.match(r"(\s*)([-*]|\d+\.)\s+(.*)", raw)
+        start = len(lines)
         if heading:
             lines += wrap(inline(heading.group(2), "head"), COLS)
         elif item:
@@ -167,15 +178,30 @@ def render(markdown):
             lines += wrap(inline(raw), COLS)
         else:
             lines.append([])
+        reading += ["".join(t for t, _ in ln) for ln in lines[start:]]
         i += 1
-    return lines
+    return lines, reading
+
+
+def words(text):
+    return re.findall(r"[^\s│─]+", text.replace(VS16, ""))
+
+
+def check_verbatim(markdown, reading):
+    """Exit 1 unless the rendered words equal the source words with Markdown markup removed."""
+    stripped = re.sub(r"^\s*#+\s+", "", markdown, flags=re.M)
+    stripped = re.sub(r"^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$", "", stripped, flags=re.M)
+    stripped = re.sub(r"(?<![*\w])\*([^*\s][^*]*)\*(?![*\w])", r"\1", stripped)
+    stripped = re.sub(r"(?<!\\)\|", " ", re.sub(r"\*\*|`", "", stripped))
+    if words(stripped) != words(" ".join(reading)):
+        sys.exit("make_demo_gif.py: the rendered text no longer matches its source word for word; fix the renderer")
 
 
 def draw_line(draw, canvas, x, y, segments):
     for text, style in segments:
-        face = bold if style in ("bold", "head") else font
+        face = BOLD if style in ("bold", "head") else FONT
         for ch in text:
-            if ch == "️":
+            if ch == VS16:
                 continue
             if ch in EMOJI:
                 canvas.paste(emoji_image(ch), (int(x), y + 2), emoji_image(ch))
@@ -190,9 +216,9 @@ def frame(history, typed=None, cursor=True):
     img = Image.new("RGB", (W, H), COLORS["bg"])
     draw = ImageDraw.Draw(img)
     draw.rectangle((0, 0, W, BAR), fill=COLORS["bar"])
-    for k, color in enumerate(((237, 106, 94), (245, 191, 79), (98, 197, 84))):
+    for k, color in enumerate(DOTS):
         draw.ellipse((14 + 20 * k, 10, 26 + 20 * k, 22), fill=color)
-    draw.text((W // 2 - 110, 8), "resume-tailor 0.3.0 · replay", font=small, fill=COLORS["caption"])
+    draw.text((W // 2 - 110, 8), "resume-tailor 0.3.0 · replay", font=SMALL, fill=COLORS["caption"])
     rows = history + ([[("❯ ", "prompt"), (typed, "bold")] + ([("▏", "dim")] if cursor else [])]
                       if typed is not None else [])
     for k, segments in enumerate(rows[-VIEW_ROWS:]):
@@ -200,13 +226,14 @@ def frame(history, typed=None, cursor=True):
     top = H - CAPTION
     draw.rectangle((0, top, W, H), fill=COLORS["caption_bg"])
     for k, text in enumerate(CAPTION_LINES):
-        draw.text((PAD, top + 7 + k * 16), text, font=small, fill=COLORS["caption"])
+        draw.text((PAD, top + 5 + k * 15), text, font=SMALL, fill=COLORS["caption"])
     return img
 
 
 def tailor_reply():
     text = open(EXAMPLE, encoding="utf-8").read()
-    return text.split("## The command's reply", 1)[1].split("\n---\n", 1)[0].strip("\n")
+    reply = text.split("## The command's reply", 1)[1]
+    return reply.split("\n---\n\n## File: ", 1)[0].strip("\n")
 
 
 def library_report():
@@ -225,23 +252,25 @@ def library_report():
 
 
 def scene(frames, history, command, markdown, holds, end_hold):
-    """Type the command, then reveal the rendered output, pausing where holds says."""
+    """Type the command, then reveal the rendered output, pausing once on each hold's text."""
     for k in range(len(command) + 1):
         frames.append((frame(history, command[:k]), 55 if k else 700))
     frames.append((frame(history, command, cursor=False), 500))
     history.append([("❯ ", "prompt"), (command, "bold")])
     history.append([])
-    out = render(markdown)
-    used = set()
-    step = 4
+    out, reading = render(markdown)
+    check_verbatim(markdown, reading)
+    used, step = set(), 4
     for k in range(0, len(out), step):
         chunk = out[k:k + step]
         history.extend(chunk)
         text = " ".join("".join(t for t, _ in line) for line in chunk)
         hits = [(needle, ms) for needle, ms in holds if needle in text and needle not in used]
         used.update(needle for needle, _ in hits)
-        pause = max([ms for _, ms in hits] or [90])
-        frames.append((frame(history), pause))
+        frames.append((frame(history), max([ms for _, ms in hits] or [90])))
+    missing = [needle for needle, _ in holds if needle not in used]
+    if missing:
+        sys.exit(f"make_demo_gif.py: no frame shows {missing}; update the holds for the new output")
     frames[-1] = (frames[-1][0], end_hold)
     history.append([])
 
@@ -252,10 +281,17 @@ def main() -> int:
     args = parser.parse_args()
     frames, history = [], []
     scene(frames, history, "/tailor", tailor_reply(),
-          [("Verdict", 900), ("That's below", 2600), ("Owning CI/CD", 3000), ("Production Go.", 2200)], 2600)
+          [("Owning CI/CD pipelines", 4500), ("Owning CI/CD. Your notes", 2400)], 2400)
     scene(frames, history, "/library", library_report(),
-          [("Too few applications to tell", 2000), ("8% to 64%", 3500), ("Suggest Ghosted", 1500)], 1800)
-    images = [img.quantize(colors=64, dither=Image.Dither.NONE) for img, _ in frames]
+          [("8% to 64%", 3500), ("Suggest Ghosted", 1500)], 1800)
+    sheet = Image.new("RGB", (W, H * 3 + 40))
+    for k, (img, _) in enumerate(sorted(frames, key=lambda f: -f[1])[:3]):
+        sheet.paste(img, (0, H * k))
+    swatches = list(COLORS.values()) + list(DOTS)
+    for k, color in enumerate(swatches):
+        sheet.paste(color, (k * (W // len(swatches)), H * 3, (k + 1) * (W // len(swatches)), H * 3 + 40))
+    palette = sheet.quantize(colors=64, dither=Image.Dither.NONE)
+    images = [img.quantize(palette=palette, dither=Image.Dither.NONE) for img, _ in frames]
     images[0].save(args.out, save_all=True, append_images=images[1:], duration=[d for _, d in frames],
                    loop=0, optimize=True, disposal=1)
     print(f"wrote {args.out}: {len(images)} frames, {os.path.getsize(args.out) // 1024} KB")
