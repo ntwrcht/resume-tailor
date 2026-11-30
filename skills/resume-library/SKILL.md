@@ -43,6 +43,7 @@ Scaffold it once with `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_library.py` (i
 
 - `<LastName>` from the master resume Basics; ask once if unknown.
 - `<MonYYYY>` = generation month, e.g. `Jan2024`.
+- Never overwrite a filed document: if the name is taken, add `_2` (then `_3`) before the extension. The tracker refuses a resume, cover letter, or JD copy that another application already records.
 - Keep the `.md` editable source next to each deliverable (git-ignore `*.md` if you only track finals).
 
 ## Master versions
@@ -59,7 +60,7 @@ It copies the master to `versions/` only when that content has no copy yet, so i
 
 Each tailored resume records where it came from, so every claim in it traces back to a dated master:
 
-1. The first line of the tailored `.md` source is `<!-- resume-tailor: master <id> · posting <JD copy file name> -->`. Exports drop HTML comments, so it never reaches the document an employer sees.
+1. The first line of the tailored `.md` source is `<!-- resume-tailor: master <id> · posting <JD copy file name> -->`, followed by a blank line. Exports drop HTML comments, so it never reaches the document an employer sees.
 2. A copy of the posting, in the shape of `${CLAUDE_PLUGIN_ROOT}/templates/job-description.md` with the full posting text, is saved beside the tailored resume as `_JD.md`. Postings disappear once they close; the copy keeps what was applied to.
 3. The tracker row records the master version and the JD copy.
 
@@ -83,7 +84,7 @@ The tracker is plain CSV, the same whatever is installed. `ApplicationTracker.xl
 
 `applications.csv` columns: `Date · Company · Role · Category · Master version · Source · Resume file · Cover letter file · JD link · JD copy · Status · Next action · Notes`. `Date` is the application date. `Source` is how the user found the role (Job board, Referral, Recruiter, Company site, Other); record it when the user says, and leave it blank otherwise.
 
-`status-log.csv` columns: `Date · Company · Role · Status · Note`. Every new or changed status appends a row; the plugin never edits or removes a row. To undo an entry logged by mistake, delete that line yourself and keep the header.
+`status-log.csv` columns: `Date · Company · Role · Status · Note`. Every new or changed status appends a row; the plugin never edits or removes a row. To undo an entry logged by mistake, delete that line from `status-log.csv` and set the application's Status cell in `applications.csv` back to its previous status, keeping both headers as they are.
 
 Status ∈ {Applied, Screen, Onsite, Offer, Rejected, On hold, Withdrawn, Ghosted}. Rejected, Withdrawn, Ghosted, and Offer are end states; Withdrawn and Ghosted stay separate from Rejected because they count differently in response rates. A status never changes on its own: only the user confirms one.
 
@@ -102,7 +103,8 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company 'Acme' --status 'On hol
 
 - **Heard back** means the application reached Screen or later, at any point in its log. An automated rejection is not a reply.
 - An application **counts** toward rates once it is 30 days old or has reached an end state. One withdrawn before any reply is left out.
-- Per master version: counted applications, heard back, rate, and a Wilson 95% range. The verdict is **"too few applications to tell"**, with the counts, unless two versions' ranges do not overlap. That includes the common early case of zero or one master version with counted applications. Interview rates near 2% to 4% mean most individual searches get this verdict, so say it plainly.
+- Per master version: counted applications, heard back, rate, and a Wilson 95% range. The verdict is **"too few applications to tell"**, with the counts, unless two versions' ranges do not overlap. That includes the common early case of zero or one master version with counted applications. Most individual searches get this verdict, so say it plainly.
 - A breakdown by source is shown with the same ranges, and versions are not compared within a source.
 - Dates that are not YYYY-MM-DD are listed, because those applications get no follow-ups and count only once they reach an end state.
 - A follow-up is due 7 and 14 days after applying when the status has not changed. After 30 days with no reply the report suggests Ghosted; the user confirms with `/library log`.
+- A document-filing command records the row as Applied on the day it files. If the user sends it later, `/library log <company> Applied` with that date resets the timers; if they never send it, Withdrawn keeps it out of the rates.

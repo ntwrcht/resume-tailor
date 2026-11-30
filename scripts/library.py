@@ -31,6 +31,7 @@ FOLLOW_UP_DAYS = (7, 14)
 GHOSTED_AFTER_DAYS = 30
 Z = 1.96
 NOT_RECORDED = "not recorded"
+SOURCES = {s.casefold(): s for s in ("Job board", "Referral", "Recruiter", "Company site", "Other")}
 
 
 def parse_day(text):
@@ -100,6 +101,8 @@ def rate_rows(items: list, field: str) -> list:
         if not item["counted"]:
             continue
         label = item["app"].get(field) or NOT_RECORDED
+        if field == "Source":
+            label = SOURCES.get(label.strip().casefold(), label)
         n, k = groups.get(label, (0, 0))
         groups[label] = (n + 1, k + int(item["heard"]))
     return sorted((label, n, k) for label, (n, k) in groups.items())
@@ -140,16 +143,18 @@ def report(root: str, today) -> str:
     imported_log, renames = [], []
     if os.path.isdir(app_dir):
         notes = track.import_legacy(app_dir, apps, imported_log, renames)
-        if imported_log:
+        if renames:
             try:
-                track.write_csv(os.path.join(app_dir, track.APPS_FILE), track.COLUMNS, apps)
-                log_rows += imported_log
-                track.write_csv(os.path.join(app_dir, track.LOG_FILE), track.LOG_COLUMNS, log_rows)
+                if imported_log:
+                    track.write_csv(os.path.join(app_dir, track.APPS_FILE), track.COLUMNS, apps)
+                    log_rows += imported_log
+                    track.write_csv(os.path.join(app_dir, track.LOG_FILE), track.LOG_COLUMNS, log_rows)
                 track.finish_import(renames)
             except OSError as exc:
                 raise track.TrackerError(f"could not write the tracker ({exc.strerror or exc}: {exc.filename}); "
                                          "close the file if a spreadsheet has it open, then run again")
-            notes.append(track.export_xlsx(app_dir, apps, log_rows))
+            if imported_log:
+                notes.append(track.export_xlsx(app_dir, apps, log_rows))
 
     lines = [f"# Application library ({today.isoformat()})", ""]
     lines += [f"_{n}_" for n in notes] + ([""] if notes else [])
@@ -197,7 +202,8 @@ def report(root: str, today) -> str:
         if age >= GHOSTED_AFTER_DAYS:
             role = f" (role: {app['Role']})" if app.get("Role") else ""
             actions.append(f"- Suggest Ghosted: {describe(app)}, applied {app.get('Date')}, {age} days "
-                           f"with no reply. Confirm with `/library log {app.get('Company')} Ghosted`{role}.")
+                           f"with no reply. Confirm with `/library log {app.get('Company')} Ghosted`{role}; "
+                           "if it was never sent, log Withdrawn instead.")
         elif age >= FOLLOW_UP_DAYS[1]:
             actions.append(f"- Second follow-up due: {describe(app)}, applied {app.get('Date')}, day {age}.")
         elif age >= FOLLOW_UP_DAYS[0]:

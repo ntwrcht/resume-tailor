@@ -24,7 +24,7 @@ For each needed document (resume or JD), in order — stop at the first hit:
 3. **Content already pasted** in the conversation → use it.
 4. **Nothing found → collect it** (below).
 
-A command that files a document needs the master as `Resume/Master/<LastName>_Master_Resume.md` so it can record a version. When the master came from a path outside the library (a PDF, a `.docx`, any other file) or from a paste, save it there first as Markdown in the master-resume template's shape, asking first per the rules below, and never inventing what the source does not say.
+A command that files a document needs the master as `Resume/Master/<LastName>_Master_Resume.md` so it can record a version. When the master came from a path outside the library (a PDF, a `.docx`, any other file) or from a paste, save it there first as Markdown in the master-resume template's shape, asking first per the rules below, and never inventing what the source does not say. If a master is already there, take a snapshot of it before replacing it, so its edits keep their version.
 
 ## Collecting (the intake interview)
 

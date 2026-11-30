@@ -5,7 +5,7 @@
 > `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>.pdf`.
 > Order everything by relevance to the JD — the top of page 1 is prime real estate.
 > The first line of the filed `.md` is the lineage comment (resume-library, Lineage):
-> `<!-- resume-tailor: master <id> · posting <JD copy file name> -->`
+> `<!-- resume-tailor: master <id> · posting <JD copy file name> -->`, then a blank line.
 
 ## <Name> · <target title>
 <location> · <email> · <LinkedIn> · <GitHub/portfolio>

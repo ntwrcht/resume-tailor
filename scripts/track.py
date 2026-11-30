@@ -255,9 +255,13 @@ def import_legacy(app_dir: str, apps: list, log_rows: list, renames: list) -> li
                             "Until it is, the report leaves its applications out.")
             continue
         known = {key(a.get("Company"), a.get("Role")) for a in apps}
-        imported, odd = 0, []
+        imported, odd, skipped = 0, [], []
         for row in rows:
-            if not row.get("Company") or key(row.get("Company"), row.get("Role")) in known:
+            if not row.get("Company"):
+                continue
+            if key(row.get("Company"), row.get("Role")) in known:
+                skipped.append(f"{row.get('Company')}, {row.get('Role')} ({row.get('Status') or 'no status'}, "
+                               f"{row.get('Date') or 'no date'})")
                 continue
             app = {c: row.get(c, "") or "" for c in COLUMNS}
             try:
@@ -281,6 +285,9 @@ def import_legacy(app_dir: str, apps: list, log_rows: list, renames: list) -> li
             n += 1
         renames.append((path, backup))
         messages.append(f"imported {imported} application(s) from {path}; original kept as {backup}")
+        if skipped:
+            messages.append(f"skipped these rows in {path} because the tracker already has that company and role; "
+                            "if one holds a later status, set it with /library log: " + "; ".join(skipped))
         if odd:
             messages.append("these imported statuses are not one of the eight, so the report lists them "
                             "under Other; set each with /library log: " + "; ".join(odd))
@@ -358,9 +365,21 @@ def check_name(label: str, value):
     """Refuse a blank company, or a company or role a spreadsheet would run as a formula."""
     if label == "company" and not str(value or "").strip():
         raise TrackerError("the company name is blank")
+    if value is not None and any(ch in str(value) for ch in "\n\r\t"):
+        raise TrackerError(f"{label} {value!r} contains a line break or tab; remove it and run again")
     if value is not None and str(value).startswith(FORMULA_STARTS):
         raise TrackerError(f"{label} {value!r} starts with a character spreadsheets treat as a formula; "
                            "remove it and run again")
+
+
+def check_files(apps: list, index: int, fields: dict) -> None:
+    """Refuse a resume, cover letter, or JD copy that another application already records."""
+    for field in ("Resume file", "Cover letter file", "JD copy"):
+        name = fields[field]
+        for i, other in enumerate(apps):
+            if name and i != index and other.get(field) == name:
+                raise TrackerError(f"{name} is already recorded for {other['Company']}, {other['Role']}; "
+                                   "file the new document under its own name (add _2 before the extension)")
 
 
 def has_progressed(app: dict, log_rows: list) -> bool:
@@ -401,6 +420,7 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
     if index == -1:
         check_name("company", args.company)
         check_name("role", args.role)
+        check_files(apps, -1, fields)
         app = {c: "" for c in COLUMNS}
         app.update({"Date": when, "Company": args.company, "Role": args.role or ""})
         app.update({k: v for k, v in fields.items() if v is not None})
@@ -410,11 +430,8 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
                          "Status": app["Status"], "Note": args.log_note or ""}
 
     app = apps[index]
+    check_files(apps, index, fields)
     progressed = has_progressed(app, log_rows)
-    if status == "Applied" and args.date:
-        app["Date"] = when
-        return "updated", {"Date": when, "Company": app["Company"], "Role": app["Role"],
-                           "Status": "Applied", "Note": args.log_note or "application date set by the user"}
     if not args.fill_blank and progressed:
         changed = [f for f in SENT_FIELDS if fields[f] is not None and fields[f] != app.get(f)]
         if changed:
@@ -429,6 +446,10 @@ def apply_change(args: argparse.Namespace, apps: list, log_rows: list) -> tuple:
         return ("updated (its master version stays unrecorded: the resume went out before this)"
                 if skipped else "updated"), None
     app.update({k: v for k, v in fields.items() if v is not None})
+    if status == "Applied" and args.date:
+        app["Date"] = when
+        return "updated", {"Date": when, "Company": app["Company"], "Role": app["Role"],
+                           "Status": "Applied", "Note": args.log_note or "application date set by the user"}
     if status is None or status == app.get("Status"):
         return "updated", None
     app["Status"] = status
@@ -463,10 +484,11 @@ def main(argv=None) -> int:
     try:
         action, entry = apply_change(args, apps, log_rows + imported_log)
     except TrackerError as exc:
-        if imported_log:
+        if renames:
             try:
-                write_csv(apps_path, COLUMNS, apps)
-                write_csv(log_path, LOG_COLUMNS, log_rows + imported_log)
+                if imported_log:
+                    write_csv(apps_path, COLUMNS, apps)
+                    write_csv(log_path, LOG_COLUMNS, log_rows + imported_log)
                 finish_import(renames)
             except OSError:
                 messages.append("the 0.2 import could not be saved either; it will run again next time")
