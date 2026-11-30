@@ -8,8 +8,10 @@ A [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) plugin. Po
 
 <br>
 
-<!-- Recording instructions: docs/RECORDING.md. Must show the 67% verdict + the ❌ list. -->
+<!-- Built by docs/make_demo_gif.py from verbatim output; see docs/RECORDING.md. Must show the 67% verdict + the ❌ list. -->
 ![resume-tailor demo](docs/demo.gif)
+
+<sub>A replay of real output: the worked example's <code>/tailor</code> reply and a <code>/library</code> report on fictional data.</sub>
 
 <br>
 
@@ -208,6 +210,8 @@ python3 -m py_compile scripts/*.py                    # scripts must compile
 python3 scripts/init_library.py --root /tmp/rt-check  # smoke-test the scaffold
 claude plugin validate .                              # manifest, commands, skills, hook
 ```
+
+If you regenerate `examples/senior-backend-engineer/output.md`, or change the report `scripts/library.py` prints or the eval fixture the demo uses, also rebuild the README demo on macOS with `python3 docs/make_demo_gif.py` (needs Pillow; see `docs/RECORDING.md`).
 
 Two things to know when developing: the plugin's hook refuses edits inside the plugin folder, so a session started with `claude --plugin-dir .` from this repo cannot edit the repo; and granting Bash to `claude plugin eval` runs the cases in the OS sandbox, which refuses to start while `~/.ssh` contains a symbolic link.
 

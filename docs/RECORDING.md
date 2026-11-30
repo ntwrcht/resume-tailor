@@ -1,75 +1,44 @@
-# Recording `demo.gif`
+# Building `demo.gif`
 
-The README's demo is recorded by hand. There was a VHS tape here; it produced a blank
-recording and was removed rather than left checked in as automation that doesn't run.
-If you get a VHS tape working, add it back — but test it before committing it.
+The README's demo is an animated replay of real output, drawn by `docs/make_demo_gif.py`. It is not a screen recording, and the caption on every frame says so.
 
-## What to record
+## What it shows
 
-One `/tailor` pass against the worked-example fixtures, so the GIF and
-`examples/senior-backend-engineer/output.md` corroborate each other.
+| Scene | Source, used word for word |
+|---|---|
+| `/tailor` | The reply section of `examples/senior-backend-engineer/output.md`, which is the verbatim output of a real run |
+| `/library` | What `scripts/library.py report --today 2026-11-30` prints for the fictional fixture in `evals/honesty-library-too-few-to-tell` |
 
-```
-/tailor examples/senior-backend-engineer/jd.md
-```
+The script renders the Markdown the way a terminal shows it: paragraphs wrap and tables align into columns. It does not edit, reorder, or add a word.
 
-Point intake at `examples/senior-backend-engineer/master-resume.md` when it asks for the
-master resume.
+## Rebuild it
 
-## Prerequisites
-
-The plugin must actually be installed — this is what broke the first attempt. From a
-Claude Code session:
-
-```text
-/plugin marketplace add ~/resume-tailor
-/plugin install resume-tailor
+```bash
+pip install Pillow                      # the generator's only dependency
+python3 docs/make_demo_gif.py           # writes docs/demo.gif
 ```
 
-Confirm `/tailor` appears in the `/` menu before you start recording.
+It needs the macOS Menlo and Apple Color Emoji fonts; with Pillow 13.0.0 a rebuild from unchanged sources is byte-identical. Rebuild it whenever any source changes: `examples/senior-backend-engineer/output.md`, the report text in `scripts/library.py`, or the fixture in `evals/honesty-library-too-few-to-tell`. Otherwise the GIF shows text its sources no longer produce.
+
+Before writing, the script checks itself and exits 1 if the rendered words differ from the sources word for word, or if a pause no longer finds its text (for example, after `output.md` is regenerated with new wording). Update the pauses in `main()` to match the new output, never the output to match the pauses.
 
 ## The frame that matters
 
-**Hold on the coverage verdict.** That means:
+**Hold on the coverage verdict.** The generator pauses longest where the reply shows:
 
-- the `6/9 — 67%` ratio,
-- the "below the ~70% bar / this is a weak application" line,
-- and the ❌ list with Go, Kubernetes, and CI/CD ownership visible.
+- the 6 of 9 must-haves (67%) verdict,
+- the "below the ~70% line" sentence,
+- and the table with Go, Kubernetes, and CI/CD ownership marked ❌.
 
-Give a reader four or five seconds on it. That verdict is the entire pitch — every
-competitor's demo shows a perfect match, and yours shows a tool telling someone the truth
-about their odds. Do not trim it to look better. **The imperfection is the product.**
+That verdict is the pitch: a tool telling someone the truth about their odds. It also pauses on the `/library` verdict, "Too few applications to tell", with the counts and ranges behind it.
 
 ## Rules
 
-- **Never fake or stage output.** Type the real command, let it really run. A demo that
-  lies about a tool whose whole argument is "it won't lie for you" ends the argument.
-- The GIF and `examples/.../output.md` must come from runs that agree. If you regenerate
-  one, regenerate the other (see the doc-sync rule in `CLAUDE.md`).
-- Speeding up playback is fine and normal. Cutting the ❌ list is not.
-- Keep it under ~3 MB and around 1200×700 so it renders on the README without dominating.
+- **Never edit, reorder, or invent output.** The animation only replays text that a real run or the real script produced. A demo that lies about a tool whose whole argument is "it won't lie for you" ends the argument.
+- Keep the caption that says it is a replay and names its sources.
+- Speeding up playback is fine. Cutting the ❌ rows is not.
+- Keep it under about 3 MB so it renders on the README without dominating.
 
-## Verify the recording before committing it
+## Recording a live session instead
 
-Do not judge a GIF by its first frame — the setup block `clear`s the terminal, so frame 1
-is *supposed* to be empty. Two recordings were wrongly called "blank" on exactly that
-mistake. Check the content and a late frame instead:
-
-```bash
-# how many frames actually differ? (a stalled recording has very few)
-ffmpeg -v error -i docs/demo.gif -vf mpdecimate -vsync vfr /tmp/u_%03d.png && ls /tmp/u_*.png | wc -l
-
-# look at the frame that matters, not the first one
-ffmpeg -v error -ss 70 -i docs/demo.gif -vframes 1 /tmp/late.png && open /tmp/late.png
-```
-
-The late frame must show the `6/9 — 67%` verdict and the ❌ list. If it shows a trust
-prompt, an intake question, or a shell prompt, the run never happened — re-record.
-
-## Settings that worked
-
-- Terminal ~1200×700, font ~15pt, a dark theme with legible ✅/⚠️/❌ glyphs.
-- Check the emoji actually render in your terminal font before recording — the status
-  markers carry the whole message.
-
-Save to `docs/demo.gif`. The README references it at that exact path.
+`docs/demo.tape` records a real terminal with [VHS](https://github.com/charmbracelet/vhs) (`brew install vhs`, then `vhs docs/demo.tape`). It writes `docs/demo-live.gif`, so it never overwrites the replay; to use a live recording in the README instead, point the README at it and change the caption under the image, which says the demo is a replay. It needs the plugin installed (`/plugin marketplace add ~/resume-tailor`, then `/plugin install resume-tailor`), and the session loads your personal Claude Code instructions, which can change the output. Scripted live sessions are fragile because model pacing varies, so check a late frame before committing: it must show the 6/9 verdict and the ❌ rows, not a trust prompt or an intake question.

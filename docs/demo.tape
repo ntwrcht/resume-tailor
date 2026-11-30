@@ -1,6 +1,8 @@
-# VHS tape for the README demo GIF.
+# VHS tape for an optional LIVE recording of the demo.
+# The committed docs/demo.gif is built by docs/make_demo_gif.py from verbatim output.
+# This tape writes docs/demo-live.gif, so it never overwrites that replay.
 #   Install:  brew install vhs
-#   Record:   vhs docs/demo.tape   →  docs/demo.gif
+#   Record:   vhs docs/demo.tape   →  docs/demo-live.gif
 #
 # HISTORY: the first version of this tape produced a blank 197K recording. It
 # typed /tailor into a fresh mktemp dir where the plugin had never been
@@ -19,9 +21,10 @@
 #
 # CAVEAT: scripting an interactive LLM session is inherently fragile — model
 # pacing varies run to run, so the Sleep values below are a starting point, not
-# a guarantee. If the timing drifts, record by hand (docs/RECORDING.md).
+# a guarantee. If the timing drifts, adjust the Sleep values, or rebuild the replay
+# with python3 docs/make_demo_gif.py instead.
 
-Output docs/demo.gif
+Output docs/demo-live.gif
 
 Set Shell "zsh"
 Set FontSize 15
