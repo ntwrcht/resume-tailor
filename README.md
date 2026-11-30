@@ -69,7 +69,7 @@ The fixture is **engineered to fail**. The posting demands production Go, Kubern
 
 It lands at **6/9 must-haves (67%)**, and then says this:
 
-> I tailored the resume, but on must-haves this is a weak application. After tailoring it covers 6 of 9 must-haves (67%), up from 5 of 9 (56%), which is still under the ~70% bar. The three it misses are Go, Kubernetes and owning CI/CD pipelines. None of them appear in the master resume, so I didn't add them.
+> Even after tailoring, this is a weak application. Must-have coverage went from **5/9 (56%) to 6/9 (67%)**, which is still under the 70% line. Three gaps can't be fixed by rewording because the master has no evidence for them: production Go, Kubernetes, and owning CI/CD pipelines. Go and Kubernetes are the core of their stack, so expect a screen to probe both.
 
 That's the demo: the 3 it refused to fix, and the fact that it told the candidate the odds instead of selling them a 100% match.
 
