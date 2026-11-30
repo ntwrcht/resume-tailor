@@ -1,25 +1,30 @@
 ---
 name: resume-library
-description: Canonical folder structure, file-naming convention, formats, and application tracker for the user's generated resume/cover-letter library. Use whenever a command saves a master resume, tailored resume, cover letter, or logs an application.
+description: Canonical folder structure, file naming, master versions, lineage, formats, and the application tracker for the user's Resume/ library. Use whenever a command saves a master resume, tailored resume, cover letter, or JD copy, logs an application or status change, or reports on applications.
+user-invocable: false
 ---
 
 # Resume Library
 
-Every artifact this plugin generates is filed into a `Resume/` library in the **user's working directory** (never the plugin). This gives versioned, dated, per-category history.
+Every artifact this plugin generates is filed into a `Resume/` library in the **user's working directory**, never the plugin. The library keeps dated master versions, links each tailored file to the master version and posting it came from, and tracks every application's status history.
 
 ## Canonical structure
 
 ```
 Resume/
 ├── Master/
-│   └── <LastName>_Master_Resume.docx      # + .md editable source alongside
+│   ├── <LastName>_Master_Resume.md            # editable source (+ exported .docx)
+│   └── versions/
+│       └── <LastName>_Master_<YYYY-MM-DD>_<id>.md   # one dated copy per distinct content
 ├── Tailored/
-│   ├── ProductManagement/                 # <LastName>_PM_<Company>_<MonYYYY>.pdf
-│   ├── Engineering/                        # <LastName>_SWE_<Company>_<MonYYYY>.pdf
-│   └── General/                            # <LastName>_General_Resume.pdf
-├── CoverLetters/                           # <Company>_<RoleTag>_CoverLetter.docx
+│   ├── ProductManagement/   <LastName>_PM_<Company>_<MonYYYY>.pdf  (+ .md source, + _JD.md copy)
+│   ├── Engineering/         <LastName>_SWE_<Company>_<MonYYYY>.pdf (+ .md source, + _JD.md copy)
+│   └── General/             <LastName>_General_Resume.pdf
+├── CoverLetters/            <Company>_<RoleTag>_CoverLetter.docx (+ .md source)
 └── Applications/
-    └── ApplicationTracker.xlsx
+    ├── applications.csv     # source of truth: one row per application
+    ├── status-log.csv       # source of truth: append-only, one dated row per status change
+    └── ApplicationTracker.xlsx   # export, rebuilt from the CSVs when openpyxl is installed
 ```
 
 Scaffold it once with `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_library.py` (idempotent); then place files into it.
@@ -28,17 +33,37 @@ Scaffold it once with `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_library.py` (i
 
 | Artifact | Pattern |
 |---|---|
-| Master resume | `<LastName>_Master_Resume.docx` |
+| Master resume | `<LastName>_Master_Resume.md`, exported to `.docx` |
+| Master version | `versions/<LastName>_Master_<YYYY-MM-DD>_<id>.md` |
 | Tailored resume | `<LastName>_<RoleTag>_<Company>_<MonYYYY>.pdf` (e.g. `Nguyen_PM_Google_Jan2024.pdf`) |
-| General resume | `<LastName>_General_Resume.pdf` — **exception:** not tailored to a posting, so no company or date |
+| JD copy | `<LastName>_<RoleTag>_<Company>_<MonYYYY>_JD.md`, beside the tailored resume |
+| General resume | `<LastName>_General_Resume.pdf`. **Exception:** not tailored to a posting, so no company, date, or JD copy |
 | Cover letter | `<Company>_<RoleTag>_CoverLetter.docx` |
-| Tracker | `ApplicationTracker.xlsx` |
+| Tracker | `applications.csv` and `status-log.csv`; `ApplicationTracker.xlsx` is the export |
 
 - `<LastName>` from the master resume Basics; ask once if unknown.
 - `<MonYYYY>` = generation month, e.g. `Jan2024`.
 - Keep the `.md` editable source next to each deliverable (git-ignore `*.md` if you only track finals).
 
-## Category ↔ RoleTag
+## Master versions
+
+A master version id is the first 7 hex characters of the SHA-256 of the master `.md` file's content. Take a snapshot with:
+
+```
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot
+```
+
+It copies the master to `versions/` only when that content has no copy yet, so identical content never makes a second file, and edits the user made by hand get their own version. It prints `master version <id>`. Take a snapshot whenever a command that files a document reads the master, and whenever intake saves it. Analysis-only commands write nothing, so they take no snapshot.
+
+## Lineage
+
+Each tailored resume records where it came from, so every claim in it traces back to a dated master:
+
+1. The first line of the tailored `.md` source is `<!-- resume-tailor: master <id> · posting <JD copy file name> -->`. Exports drop HTML comments, so it never reaches the document an employer sees.
+2. A copy of the posting, in the shape of `${CLAUDE_PLUGIN_ROOT}/templates/job-description.md` with the full posting text, is saved beside the tailored resume as `_JD.md`. Postings disappear once they close; the copy keeps what was applied to.
+3. The tracker row records the master version and the JD copy.
+
+## Categories and role tags
 
 | Category folder | RoleTag |
 |---|---|
@@ -46,12 +71,37 @@ Scaffold it once with `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/init_library.py` (i
 | Engineering | SWE |
 | General | General |
 
-Extensible — add a folder + tag (e.g. `DataScience` / `DS`) with no other change. Infer the category from the target JD; ask if ambiguous.
+Extensible: add a folder and a tag (e.g. `DataScience` / `DS`) with no other change. Infer the category from the target JD; ask if ambiguous.
 
-## Formats & export
+## Formats and export
 
-Deliverable formats: master `.docx`, tailored `.pdf`, cover letter `.docx`, tracker `.xlsx`. Generate the Markdown source first, then export via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/export.py`. **If export tooling is unavailable, keep the `.md` and tell the user how to enable exports — never fail silently.**
+Deliverable formats: master `.docx`, tailored `.pdf`, cover letter `.docx`. Generate the Markdown source first, then export via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/export.py`. **If export tooling is unavailable, keep the `.md` and tell the user how to enable exports. Never fail silently.**
 
 ## Application tracker
 
-`Applications/ApplicationTracker.xlsx`, one row per application. Columns: `Date · Company · Role · Category · Resume file · Cover letter file · JD link · Status · Next action · Notes`. Status ∈ {Applied, Screen, Onsite, Offer, Rejected, On hold}. Any command that generates a tailored resume or cover letter appends/updates the matching row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py`.
+The tracker is plain CSV, the same whatever is installed. `ApplicationTracker.xlsx` is rebuilt from it when `openpyxl` is installed and labeled as an export: edits made in the spreadsheet are overwritten, so status changes go through `/library log`.
+
+`applications.csv` columns: `Date · Company · Role · Category · Master version · Source · Resume file · Cover letter file · JD link · JD copy · Status · Next action · Notes`. `Date` is the application date. `Source` is how the user found the role (Job board, Referral, Recruiter, Company site, Other); record it when the user says, and leave it blank otherwise.
+
+`status-log.csv` columns: `Date · Company · Role · Status · Note`. Every new or changed status appends a row; rows are never edited or removed.
+
+Status ∈ {Applied, Screen, Onsite, Offer, Rejected, On hold, Withdrawn, Ghosted}. Rejected, Withdrawn, Ghosted, and Offer are end states; Withdrawn and Ghosted stay separate from Rejected because they count differently in response rates. A status never changes on its own: only the user confirms one.
+
+Write every change through `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py`. A row is matched by company and role, ignoring case, and only the fields passed change. Without `--role`, the company must match one application; when it matches several, the script lists them and the command asks the user which. A 0.2 tracker (`ApplicationTracker.xlsx` or `.csv` with the old columns) is imported on first run and kept as `ApplicationTracker.v0.2-backup.<ext>`.
+
+```
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company Acme --role "Senior PM" --category ProductManagement \
+    --master-version 3f9a2c1 --resume Nguyen_PM_Acme_Jan2024.pdf --jd https://... \
+    --jd-copy Nguyen_PM_Acme_Jan2024_JD.md --status Applied [--source Referral]
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company Acme --status Screen [--role "Senior PM"] [--date YYYY-MM-DD] [--log-note "recruiter call"]
+```
+
+## Reporting
+
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py report` prints the library report. It never changes a status. Its rules:
+
+- **Heard back** means the application reached Screen or later, at any point in its log. An automated rejection is not a reply.
+- An application **counts** toward rates once it is 30 days old or has reached an end state. One withdrawn before any reply is left out.
+- Per master version: counted applications, heard back, rate, and a Wilson 95% range. The verdict is **"too few applications to tell"**, with the counts, unless two versions' ranges do not overlap. Interview rates near 2% to 4% mean most individual searches get this verdict, so say it plainly.
+- A breakdown by source is shown, and versions are not compared within a source.
+- A follow-up is due 7 and 14 days after applying when the status has not changed. After 30 days with no reply the report suggests Ghosted; the user confirms with `/library log`.

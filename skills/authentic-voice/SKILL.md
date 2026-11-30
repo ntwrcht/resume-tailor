@@ -1,6 +1,7 @@
 ---
 name: authentic-voice
 description: Rules for making generated resume prose read as authentically human — strip generic AI and buzzword tells, mirror the user's captured voice when one exists, and let specificity carry the authenticity. Use whenever a command writes prose a recruiter reads (tailor, cover-letter-writer, resume-section-builder, resume-bullet-writer).
+user-invocable: false
 ---
 
 # Authentic Voice
@@ -43,6 +44,10 @@ Do not clone one bullet mold down the page — that reads as machine-made even w
 ## Read-aloud test
 
 If a line sounds like a press release or a LinkedIn auto-suggestion, rewrite it until it sounds like a competent person describing real work.
+
+## Paragraph prose
+
+For paragraph prose (a cover letter, a resume summary section), read `${CLAUDE_PLUGIN_ROOT}/skills/authentic-voice/references/prose-patterns.md` and run its pass on the final text. It removes generic phrasing such as "not X but Y" contrasts, dashes, stock words, and closers. Skip it for bullets, skills lists, and tables: they keep the conventions above and in `impact-bullets`. The pass adds no facts.
 
 ## Never
 

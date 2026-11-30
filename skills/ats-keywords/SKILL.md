@@ -1,6 +1,7 @@
 ---
 name: ats-keywords
 description: Rules for parsing a job description into weighted requirements and scoring resume keyword coverage without stuffing. Use when a command analyzes a JD or aligns a resume to one (job-description-analyzer, tailor, cover-letter-writer).
+user-invocable: false
 ---
 
 # ATS Keywords

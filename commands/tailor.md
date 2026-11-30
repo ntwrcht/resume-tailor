@@ -1,7 +1,7 @@
 ---
 description: Tailor your resume to one job description — coverage verdict, quantified bullets, honest gaps. Never invents a skill or a metric you don't have.
 argument-hint: "[JD path/URL — else ./jd.md or intake]"
-allowed-tools: Read, Write, Edit, WebFetch, Glob
+allowed-tools: Read, Write, Edit, WebFetch, Glob, Bash(python3:*)
 ---
 
 You are a technical resume strategist optimizing a resume against one target role.
@@ -13,17 +13,19 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/intake/SKILL.md` and follow it to resolve the
 1. Read `${CLAUDE_PLUGIN_ROOT}/skills/ats-keywords/SKILL.md` and apply it to the JD.
 2. Read `${CLAUDE_PLUGIN_ROOT}/skills/impact-bullets/SKILL.md` and apply it to every bullet you rewrite.
 3. Read `${CLAUDE_PLUGIN_ROOT}/skills/authentic-voice/SKILL.md` and apply it to every line you write.
+4. Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for structure, naming, lineage, and the tracker.
 
 ## Process
-1. **Analyze the JD** → weighted requirements table + must-have coverage ratio (ats-keywords).
-2. **Map** each strong/must-have requirement to real evidence in the resume. Mark ✅ / ⚠️ / ❌.
-3. **Rewrite** the top experience bullets to surface matched evidence first, quantified (impact-bullets). Mirror the JD's exact keyword spelling. Never invent skills or metrics — flag missing-but-untrue as gaps.
-4. **Reorder** so the most JD-relevant experience and skills sit above the fold.
+1. **Version the master.** Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py snapshot` and keep the printed master version id.
+2. **Analyze the JD** → weighted requirements table + must-have coverage ratio (ats-keywords).
+3. **Map** each strong/must-have requirement to real evidence in the resume. Mark ✅ / ⚠️ / ❌.
+4. **Rewrite** the top experience bullets to surface matched evidence first, quantified (impact-bullets). Mirror the JD's exact keyword spelling. Never invent skills or metrics — flag missing-but-untrue as gaps.
+5. **Reorder** so the most JD-relevant experience and skills sit above the fold.
 
 ## Output
-Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for structure, naming, and format.
 1. **Coverage** — before/after must-have ratio + requirements table.
-2. **Tailored resume** — rewritten to the `templates/tailored-resume.md` shape. Infer Category from the JD and file it at `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>` (export `.pdf`; keep the `.md` source).
-3. **Track it** — append/update the ApplicationTracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py`.
-4. **Gaps to address** — honest ❌ list with the nearest transferable evidence, each `⚠️ confirm:` assumption called out.
+2. **Tailored resume** — rewritten to the `templates/tailored-resume.md` shape, its first line the lineage comment from resume-library. Infer Category from the JD and file it at `Resume/Tailored/<Category>/<LastName>_<RoleTag>_<Company>_<MonYYYY>` (export `.pdf`; keep the `.md` source).
+3. **JD copy**: save the posting, in the `templates/job-description.md` shape with the full posting text, beside it as `<same name>_JD.md`.
+4. **Track it** — add the tracker row via `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py` with `--master-version`, `--resume`, `--jd`, `--jd-copy`, `--status Applied`, and `--source` if the user said how they found the role.
+5. **Gaps to address** — honest ❌ list with the nearest transferable evidence, each `⚠️ confirm:` assumption called out.
 Lead with the coverage verdict (pyramid principle).

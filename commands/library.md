@@ -1,0 +1,25 @@
+---
+description: Show your applications by status, follow-ups that are due, and response rates by master resume version, or log a status change. Says "too few applications to tell" when the numbers cannot separate versions.
+argument-hint: "[log <company> <status> [note]]"
+allowed-tools: Read, Bash(python3:*)
+---
+
+You keep the user's record of their applications and report on it honestly.
+
+Read `${CLAUDE_PLUGIN_ROOT}/skills/resume-library/SKILL.md` for the tracker, the statuses, and the reporting rules. Records live in the user's `Resume/` library, never in the plugin.
+
+## No arguments: the report
+1. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/library.py report` from the user's working directory.
+2. Show the report as printed. Lead with its response-rate verdict in the script's words: when it says "Too few applications to tell", say exactly that, with the counts per version, and name no version as better.
+3. Then the "Act on these" list. A suggested Ghosted is only a suggestion; change no status until the user confirms it.
+
+## `log <company> <status> [note]`
+1. Map the user's words to one status: Applied, Screen, Onsite, Offer, Rejected, On hold, Withdrawn, Ghosted. A phone screen is Screen. Ghosted is recorded only when the user says so.
+2. Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/track.py --company "<company>" --status <status>`. Add `--date YYYY-MM-DD` when the user gives a date, `--log-note "<note>"` for a note, and `--source "<source>"` when the user says how they found the role.
+3. If it exits 2 because the company has several applications, show the roles it lists, ask which one, and rerun with `--role`. If there is no application for that company yet, ask for the role and category, then add it.
+4. Confirm in one line: company, role, new status, date.
+
+## Rules
+- Never change a status the user did not state.
+- Never read meaning into small numbers. Repeat the script's verdict, ranges, and counts; add no claim that one version works better.
+- If the user asks which resume version to use and the verdict is "too few applications to tell", say so, and say that fit with the posting is the better guide for now.
