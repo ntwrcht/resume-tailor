@@ -73,7 +73,7 @@ It lands at **6/9 must-haves (67%)**, and then says this:
 
 That's the demo: the 3 it refused to fix, and the fact that it told the candidate the odds instead of selling them a 100% match.
 
-What tailoring *does* fix is different: evidence already in the master resume but buried, like the AWS work in the last line of an older role and the monolith migration, moves up to where a hiring manager finds it in six seconds. **Surfacing true evidence is tailoring. Inventing false evidence is fabrication.** The plugin does the first and structurally refuses the second.
+What tailoring *does* fix is different: evidence already in the master resume but buried, like the AWS work in the last line of an older role and the monolith migration, moves up to where a hiring manager sees it first. **Surfacing true evidence is tailoring. Inventing false evidence is fabrication.** The plugin does the first and structurally refuses the second.
 
 The output is committed verbatim, never hand-edited. If your run invents Kubernetes experience for a candidate who has none, that's a bug — [open an issue](https://github.com/ntwrcht/resume-tailor/issues).
 
@@ -163,7 +163,7 @@ Resume/
 
 **Lineage.** Each tailored resume records the master version it came from, and the posting is saved beside it, because postings disappear once they close.
 
-**The tracker is plain CSV.** `applications.csv` holds one row per application. `status-log.csv` gains a dated row for every status change and is never overwritten, so Withdrawn, Ghosted, and Rejected stay distinct and every date is kept. With `openpyxl` installed you also get `ApplicationTracker.xlsx`, rebuilt from the CSVs on every update, so edits made in the spreadsheet are lost; record changes with `/library log`. Updates **merge**: changing a status keeps the resume file and posting you saved earlier. A tracker from 0.2 is imported on first run, and the original is kept as a backup.
+**The tracker is plain CSV.** `applications.csv` holds one row per application. `status-log.csv` gains a dated row for every status change and is never overwritten, so Withdrawn, Ghosted, and Rejected stay distinct and every date is kept. With `openpyxl` installed you also get `ApplicationTracker.xlsx`, rebuilt from the CSVs on every update, so edits made in the spreadsheet are lost; record changes with `/library log`. Updates **merge**: changing a status keeps the resume file and posting you saved earlier. A tracker from 0.2 is imported the first time it can be read (an `.xlsx` needs `openpyxl`, and until then every run says so), and the original is kept as a backup.
 
 Categories and role tags extend cleanly: add a folder plus a tag, nothing else. `Resume/` also works inside a git repo if you want full history.
 
@@ -208,6 +208,8 @@ python3 -m py_compile scripts/*.py                    # scripts must compile
 python3 scripts/init_library.py --root /tmp/rt-check  # smoke-test the scaffold
 claude plugin validate .                              # manifest, commands, skills, hook
 ```
+
+Two things to know when developing: the plugin's hook refuses edits inside the plugin folder, so a session started with `claude --plugin-dir .` from this repo cannot edit the repo; and granting Bash to `claude plugin eval` runs the cases in the OS sandbox, which refuses to start while `~/.ssh` contains a symbolic link.
 
 Those checks only cover the Python and the plugin's structure. The Markdown is checked by the eval cases in `evals/` (`claude plugin eval . --trust-plugin --no-publish --threshold 0.8 --allow-tools Write Edit Bash`, which bills your account) and by the worked example in `examples/`.
 

@@ -42,28 +42,28 @@ The strongest tells. Act on one sighting.
 **Watch for:** not X but Y; not just, not only, or not merely X, but Y; it's not X, it's Y; the same contrast split across sentences; a clipped negative tail ("..., no hand-holding needed").
 **Fix:** State the point. Keep a contrast only when the negative half corrects something the reader actually believes.
 **Before:** I don't just write code; I own outcomes.
-**After:** I owned the billing service end to end, from schema design to the on-call rotation.
+**After:** I owned the search ranking service end to end, from the index design to the weekly relevance review.
 
 ### 2. One-line closers and dramatic fragments
 
 **Watch for:** a closing sentence that restates the paragraph ("That is the kind of engineer I am."); a sentence after a result that names what it showed ("This experience taught me the value of ownership."); a row of fragments ("No shortcuts. No excuses.").
 **Fix:** Cut the closer. Keep it only when it adds a new fact.
-**Before:** Checkout errors fell from about 300 a week to 20. That says everything about how I work.
-**After:** Checkout errors fell from about 300 a week to 20 after I added idempotency keys to the payment calls.
+**Before:** Address-form errors fell from about 300 a week to 20. That says everything about how I work.
+**After:** Address-form errors fell from about 300 a week to 20 after I replaced the postcode validator.
 
 ### 3. Sayings that sound deep
 
 **Watch for:** at its core, what really matters, the heart of the matter, X is the language of Y.
 **Fix:** Replace the saying with the specific claim.
 **Before:** At its core, reliability is about trust.
-**After:** Your posting says the team runs its own on-call rotation; I have been on ours for two years.
+**After:** Your posting says the team maintains its own data dictionary; I have kept ours for two years.
 
 ### 4. Run-ups before the point
 
 **Watch for:** I am writing to apply for; Let me tell you about; Here's the thing; I wanted to reach out.
 **Fix:** Start with the reason for this company and this role.
-**Before:** I am writing to express my interest in the Product Manager position at Contoso.
-**After:** Contoso's activation problem, getting new learners from install to a first lesson, is the funnel I have run experiments on for three years.
+**Before:** I am writing to express my interest in the Analyst position at Tamarind Bank.
+**After:** Tamarind Bank's loan applications drop off at the document-upload step, which is the step I redesigned at my last job.
 
 ### 5. Arguing with no one
 

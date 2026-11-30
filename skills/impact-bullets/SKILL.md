@@ -18,7 +18,7 @@ A strong bullet holds three things — **outcome [X], measured by [Y], by doing 
 ## Non-negotiables
 
 1. **Start with a strong past-tense action verb.** Shipped, cut, drove, scaled, led, automated, migrated. Never "responsible for", "helped with", "worked on".
-2. **Quantify from real numbers.** %, $, time, count, scale (QPS, users, rows), taken from the user's material and Metrics vault. When the material has no number, either use a proxy the user's own material supports (e.g. "for ~50k MAU" when the notes say the app has about 50k monthly users) and flag it, or leave a bare placeholder such as `[N]` or `[X min]` and ask for the figure. A placeholder never carries a sample number: write `[N%]`, not `[99%+]`.
+2. **Quantify from real numbers.** %, $, time, count, scale (QPS, users, rows), taken from the user's material and Metrics vault. When the material has no number, either use a proxy the user's own material supports (e.g. "for ~50k MAU" when the notes say the app has about 50k monthly users) and flag it, or leave a bare placeholder such as `[N]` or `[X min]` and ask for the figure. A placeholder never carries a sample number: write `[N%]`, not `[99%+]`. A question asking for a figure offers no example figure either, so the user answers from memory, not from yours.
 3. **Show the mechanism.** The "by doing Z" is what proves *you* did it, not your team.
 4. **One achievement per bullet.** Split compound bullets.
 5. **Front-load keywords.** The scannable first 5–7 words carry the signal.

@@ -8,8 +8,11 @@
 > then the files it wrote, each under its path. It also wrote
 > `Resume/Master/versions/Rivera_Master_2026-11-30_ce96a7a.md` (byte-identical to the master) and
 > `Resume/Tailored/Engineering/Rivera_SWE_NorthwindLogistics_Nov2026_JD.md` (the posting in the
-> `templates/job-description.md` shape), not reproduced here. pandoc was not installed on the
-> machine, so no PDF was exported, which the reply reports.
+> `templates/job-description.md` shape), not reproduced here. No PDF was exported: the run's
+> export call ended in `; echo "exit=$?"`, which the `Bash(python3:*)` permission above did not
+> cover, so it was refused, and pandoc was not installed on the machine either. The run used the
+> commands as of commit `4db42a2`; later commits changed `/tailor`'s tracker step (it now passes
+> `--role` and no `--status`) and its pre-approved tools, not the shape of this output.
 >
 > **Your run will differ in wording.** What should not differ: the coverage verdict after
 > tailoring, and which requirements land in the ❌ list. The "before" score is a judgment call

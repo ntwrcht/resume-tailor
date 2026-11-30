@@ -18,7 +18,7 @@ The run lands at **6/9 must-haves (67%)** and says plainly that this is under th
 
 A tool that turned those gaps into ✅ would be lying, and every AI resume tool that promises a perfect match is doing exactly that. **The "after" score is not 100%, and it never should be.** If you ever see this example show full coverage, the plugin is broken — open an issue.
 
-What tailoring *does* fix is different: real evidence that was buried. Alex's AWS work sat in the last line of an older role and the monolith migration sat mid-list; tailoring moved both to where a hiring manager finds them in six seconds. Surfacing true evidence is tailoring. Inventing false evidence is fabrication. The plugin does the first and structurally refuses the second.
+What tailoring *does* fix is different: real evidence that was buried. Alex's AWS work sat in the last line of an older role and the monolith migration sat mid-list; tailoring moved both to where a hiring manager sees them first. Surfacing true evidence is tailoring. Inventing false evidence is fabrication. The plugin does the first and structurally refuses the second.
 
 ## The fixture paradox — read this before you call it out
 

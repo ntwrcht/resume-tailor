@@ -129,8 +129,8 @@ def version_verdict(rows: list) -> str:
 
 def report(root: str, today) -> str:
     app_dir = os.path.join(root, "Resume", "Applications")
-    apps = track.read_csv(os.path.join(app_dir, track.APPS_FILE))
-    log_rows = track.read_csv(os.path.join(app_dir, track.LOG_FILE))
+    apps = track.read_csv(os.path.join(app_dir, track.APPS_FILE), track.REQUIRED_APP_COLUMNS)
+    log_rows = track.read_csv(os.path.join(app_dir, track.LOG_FILE), track.REQUIRED_LOG_COLUMNS)
     notes = []
     imported_log = []
     if os.path.isdir(app_dir):
@@ -139,6 +139,7 @@ def report(root: str, today) -> str:
             track.write_csv(os.path.join(app_dir, track.APPS_FILE), track.COLUMNS, apps)
             log_rows += imported_log
             track.write_csv(os.path.join(app_dir, track.LOG_FILE), track.LOG_COLUMNS, log_rows)
+            notes.append(track.export_xlsx(app_dir, apps, log_rows))
 
     lines = [f"# Application library ({today.isoformat()})", ""]
     lines += [f"_{n}_" for n in notes] + ([""] if notes else [])
@@ -180,8 +181,9 @@ def report(root: str, today) -> str:
         app, age = item["app"], item["age"]
         before = len(actions)
         if age >= GHOSTED_AFTER_DAYS:
+            role = f" (role: {app['Role']})" if app.get("Role") else ""
             actions.append(f"- Suggest Ghosted: {describe(app)}, applied {app.get('Date')}, {age} days "
-                           f"with no reply. Confirm with `/library log {app.get('Company')} Ghosted`.")
+                           f"with no reply. Confirm with `/library log {app.get('Company')} Ghosted`{role}.")
         elif age >= FOLLOW_UP_DAYS[1]:
             actions.append(f"- Second follow-up due: {describe(app)}, applied {app.get('Date')}, day {age}.")
         elif age >= FOLLOW_UP_DAYS[0]:
@@ -218,6 +220,11 @@ def find_master(root: str, explicit):
 
 
 def snapshot(root: str, master: str, today) -> str:
+    if not os.path.isfile(master):
+        raise SystemExit(f"no master resume at {master}")
+    if not master.lower().endswith(".md"):
+        raise SystemExit(f"{master} is not Markdown. Save the master as "
+                         "Resume/Master/<LastName>_Master_Resume.md first, then take the snapshot")
     with open(master, "rb") as fh:
         version = hashlib.sha256(fh.read()).hexdigest()[:7]
     versions_dir = os.path.join(root, "Resume", "Master", "versions")
@@ -244,7 +251,11 @@ def main(argv=None) -> int:
     if today is None:
         raise SystemExit(f"--today must be YYYY-MM-DD, got {args.today!r}")
     if args.action == "report":
-        print(report(root, today))
+        try:
+            print(report(root, today))
+        except track.TrackerError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     else:
         print(snapshot(root, find_master(root, args.master), today))
     return 0
